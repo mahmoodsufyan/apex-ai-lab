@@ -1,0 +1,31 @@
+# بيانات الاتصال المحلية — لا تُودَع أبداً
+scripts/env.local.sh
+
+# مخرجات SQLcl و Liquibase
+.dbtools/
+dist/
+*.log
+
+# سجلات ومؤقتات
+tmp/
+*.tmp
+*.bak
+*~
+
+# نظام التشغيل
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# المحررات
+.idea/
+*.swp
+*.swo
+.vscode/settings.json
+
+# أسرار
+*.pem
+*.key
+wallet/
+credentials*
+.env
