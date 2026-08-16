@@ -37,9 +37,17 @@ check "متطلبات موجودة"           test -s "$ROOT/docs/02-requirement
 check "معايير قبول موجودة"        test -s "$ROOT/docs/02-requirements/acceptance.md"
 check "نموذج بيانات موجود"        test -s "$ROOT/docs/03-data-model/entities.md"
 check "خريطة صفحات موجودة"        test -s "$ROOT/docs/04-architecture/page-map.md"
-check "يوجد ADR واحد على الأقل"   bash -c "ls $ROOT/docs/05-decisions/ADR-*.md >/dev/null 2>&1"
-check "ملفات APEXlang موجودة"     bash -c "ls -A $ROOT/apex/apexlang >/dev/null 2>&1"
-check "توجد اختبارات"             bash -c "ls -A $ROOT/tests/unit >/dev/null 2>&1"
+# استثناء القالب و .gitkeep — لا تُحتسب كمخرجات حقيقية
+has_real_files() {
+  find "$1" -type f -name "${2:-*}" \
+    -not -name '.gitkeep' \
+    -not -name 'ADR-000-template.md' \
+    2>/dev/null | grep -q .
+}
+
+check "يوجد ADR حقيقي واحد على الأقل"  has_real_files "$ROOT/docs/05-decisions" 'ADR-*.md'
+check "ملفات APEXlang موجودة"          has_real_files "$ROOT/apex/apexlang"
+check "توجد اختبارات"                  has_real_files "$ROOT/tests/unit"
 
 echo
 echo "▸ لا توجد مسائل حرجة مفتوحة"
