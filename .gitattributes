@@ -1,4 +1,3 @@
-@"
 * text=auto eol=lf
 
 *.apx    text eol=lf
@@ -14,4 +13,3 @@
 *.zip    binary
 *.woff   binary
 *.woff2  binary
-"@ | Set-Content -Path .gitattributes -Encoding utf8 -NoNewline
