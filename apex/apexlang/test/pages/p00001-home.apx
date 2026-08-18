@@ -1,7 +1,7 @@
 page 1 (
     name: Home
     alias: HOME
-    title: Modified by hand 2026-08-18
+    title: Modified by mahmood 2026-08-18
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
