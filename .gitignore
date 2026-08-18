@@ -29,3 +29,8 @@ desktop.ini
 wallet/
 credentials*
 .env
+
+# Third-party agent skills - installed via npx, not committed
+skills/
+.agents/
+.cursor/skills/
