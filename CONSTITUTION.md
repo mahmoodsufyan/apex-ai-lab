@@ -32,6 +32,18 @@ apex import
 **ممنوع منعاً باتاً:** توليد أو تعديل أي استدعاء لـ `wwv_flow_imp` أو `wwv_flow_imp_page` أو `wwv_flow_api` مباشرة.
 
 هذه حزم داخلية غير موثّقة، توقيعها يتغيّر بين الإصدارات بلا إشعار، و«معرفتها» في نماذج اللغة مبنية على إصدارات قديمة. هذا أكثر خطأ متكرر في مشاريع APEX + AI. المسار الوحيد هو `apex export` / `apex import`.
+**ممنوع أيضاً — فواصل داخل أسماء أعمدة SQL المقتبسة:**
+
+```sql
+-- ممنوع: يُفسد تحليل f?p URL عند التصدير
+SELECT amount AS "Total, USD" FROM pr_line;
+
+-- مسموح
+SELECT amount AS "Total USD"  FROM pr_line;
+SELECT amount AS total_usd    FROM pr_line;
+```
+
+السبب: bug `39474195`. مُصلَح في Patch Set Bundle، ونحن نعمل بلا patch (ADR-002)، فالتجنّب هو العلاج الوحيد.
 
 ---
 
@@ -112,21 +124,21 @@ DROP TABLE      DROP COLUMN      TRUNCATE      ALTER ... DROP
 
 ## مصفوفة الصلاحيات
 
-| المسار | ANALYST | ARCHITECT | BUILDER | ADVERSARY |
-|---|:---:|:---:|:---:|:---:|
-| `docs/00-input/` | R | R | R | R |
-| `docs/01-business/` | **W** | R | R | R |
-| `docs/02-requirements/` | **W** | R | R | R |
-| `docs/03-data-model/` | — | **W** | R | R |
-| `docs/04-architecture/` | — | **W** | R | R |
-| `docs/05-decisions/` | — | **W** | R | R |
-| `db/` | — | — | **W** | R |
-| `apex/apexlang/` | — | — | **W** | R |
-| `tests/` | — | — | **W** | R |
-| `reviews/` | — | — | — | **W** |
-| `evals/` | — | — | — | — |
-| `CONSTITUTION.md` | R | R | R | R |
-| `STATE.md` | R | R | R | R |
+| المسار                  | ANALYST | ARCHITECT | BUILDER | ADVERSARY |
+| ----------------------- | :-----: | :-------: | :-----: | :-------: |
+| `docs/00-input/`        |    R    |     R     |    R    |     R     |
+| `docs/01-business/`     |  **W**  |     R     |    R    |     R     |
+| `docs/02-requirements/` |  **W**  |     R     |    R    |     R     |
+| `docs/03-data-model/`   |    —    |   **W**   |    R    |     R     |
+| `docs/04-architecture/` |    —    |   **W**   |    R    |     R     |
+| `docs/05-decisions/`    |    —    |   **W**   |    R    |     R     |
+| `db/`                   |    —    |     —     |  **W**  |     R     |
+| `apex/apexlang/`        |    —    |     —     |  **W**  |     R     |
+| `tests/`                |    —    |     —     |  **W**  |     R     |
+| `reviews/`              |    —    |     —     |    —    |   **W**   |
+| `evals/`                |    —    |     —     |    —    |     —     |
+| `CONSTITUTION.md`       |    R    |     R     |    R    |     R     |
+| `STATE.md`              |    R    |     R     |    R    |     R     |
 
 `W` = يكتب · `R` = يقرأ فقط · `—` = لا وصول
 
@@ -146,7 +158,7 @@ APEX 26.1 يتطلب: SGA ≥ 1200 MB  +  PGA ≥ 300 MB
 ```
 
 > **هذا متطلب تثبيت رسمي، لا «إعداد معمل» قابل للتفاوض.**
-> المصدر: *APEX 26.1 Installation Guide* §2.1.1 — *"Oracle APEX requires the system global area (SGA) to be at least 1200 MB and program global area (PGA) to be at least 300 MB."*
+> المصدر: _APEX 26.1 Installation Guide_ §2.1.1 — _"Oracle APEX requires the system global area (SGA) to be at least 1200 MB and program global area (PGA) to be at least 300 MB."_
 > يُضبط **قبل** تثبيت APEX، ويُتحقق منه **بعد** إعادة التشغيل.
 
 المتبقي لكل شيء آخر بعد حجز APEX: **~548 MB**. هذا هو السبب المباشر في أن أحمال Vector/RAG في Phase 8 تحتاج بيئة أخرى — ليس تفضيلاً، بل حساب.

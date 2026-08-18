@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "apex": {
+      "source": "oracle/skills",
+      "sourceType": "github",
+      "skillPath": "apex/SKILL.md",
+      "computedHash": "2c23ed3948477b424794e88221c490a5a856e96cdc33dd911177f63d8ac820bd"
+    },
+    "db": {
+      "source": "oracle/skills",
+      "sourceType": "github",
+      "skillPath": "db/SKILL.md",
+      "computedHash": "cb0582a69c56cf5586c53c91f159b067984408ecb1167a013a62a6ff8a1671d5"
+    }
+  }
+}
