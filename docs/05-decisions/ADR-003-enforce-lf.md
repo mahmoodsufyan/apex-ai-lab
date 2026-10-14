@@ -1,73 +1,73 @@
-# ADR-003 — فرض نهايات أسطر LF على ملفات APEXlang
+# ADR-003 — Enforcing LF Line Endings on APEXlang Files
 
 | | |
 |---|---|
-| **الحالة** | ✅ مقبول |
-| **التاريخ** | 2026-08-18 |
-| **المرحلة** | Phase 0 · الخطوة 10 |
-| **يدعم** | القاعدة 1 (Export-First) · القاعدة 3 (Git مصدر الحقيقة) |
+| **Status** | ✅ Accepted |
+| **Date** | 2026-08-18 |
+| **Phase** | Phase 0 · Step 10 |
+| **Supports** | Rule 1 (Export-First) · Rule 3 (Git Is the Truth) |
 
 ---
 
-## السياق
+## Context
 
-عند أول `git add` لحزمة APEXlang مصدَّرة، أصدر Git **16 تحذيراً**:
+On the first `git add` of an exported APEXlang bundle, Git emitted **16 warnings**:
 
 ```
 warning: in the working copy of 'apex/apexlang/test/application.apx',
          LF will be replaced by CRLF the next time Git touches it
 ```
 
-السبب سلسلة من ثلاث حلقات:
+The root cause is a three-link chain:
 
-1. **SQLcl يكتب بـ LF** — أداة Java، متسقة عبر المنصات
-2. **Git على Windows** يفعّل `core.autocrlf=true` افتراضياً، فيحوّل إلى CRLF عند الـcheckout
-3. **التصدير التالي** يكتب LF مجدداً
+1. **SQLcl writes with LF** — Java tool, platform-consistent
+2. **Git on Windows** enables `core.autocrlf=true` by default, converting to CRLF upon checkout
+3. **Subsequent export** writes LF again
 
-### الأثر
+### Impact
 
 ```
-تصدير (LF) → Git يخزّن → checkout (CRLF) → تصدير جديد (LF)
-                                              ↓
-                        git diff يُظهر كل سطر في كل ملف كأنه تغيّر
+Export (LF) → Git stores → Checkout (CRLF) → New export (LF)
+                                                  ↓
+                            git diff shows every line in every file changed
 ```
 
-**النتيجة:** `git diff` على 16 ملفاً يعرض آلاف الأسطر المتغيّرة، بينما التعديل الحقيقي سطر واحد.
+**Result:** `git diff` on 16 files shows thousands of modified lines when the genuine edit was a single line.
 
-هذا يُبطل ركيزتين:
+This invalidates two pillars:
 
-- **القاعدة 1 (Export-First)** تفترض أن الـAI يعدّل ملفات مصدَّرة و**البشر يراجعون الفرق**
-- **القاعدة 3 (Git مصدر الحقيقة)** تنص صراحةً: `git diff → قراءة بشرية فعلية → commit`
+- **Rule 1 (Export-First)** presumes the AI modifies exported files and **humans review the diff**
+- **Rule 3 (Git Is the Truth)** explicitly mandates: `git diff → actual human reading → commit`
 
-مراجعة لا يمكن قراءتها ليست مراجعة. وخلال أسبوع سيتوقف المطوّر عن قراءة الـdiff — فتسقط البوابة الوحيدة بين الـAI والمستودع.
+A review that cannot be read is no review at all. Within a week, a developer stops reading the diff — collapsing the only human safety gate between the AI and the repository.
 
-> **ملاحظة:** هذه الثغرة كانت غائبة عن v2.0 وv2.1 معاً. كشفها التنفيذ الفعلي لا التخطيط.
+> **Note:** This vulnerability was absent in both v2.0 and v2.1 planning. Actual execution surfaced it.
 
 ---
 
-## الخيارات
+## Options
 
-### أ · `git config core.autocrlf false` وحده
-- ✅ يوقف التحويل
-- ❌ **إعداد محلي** — لا ينتقل مع المستودع
-- ❌ أي جهاز جديد أو مساهم يعيد المشكلة
-- ❌ لا يُودَع، فلا يُوثَّق
+### A · `git config core.autocrlf false` alone
+- ✅ Halts conversion
+- ❌ **Local configuration** — does not travel with repository
+- ❌ Any new machine or contributor recreates the problem
+- ❌ Not committed, therefore unversioned and undocumented
 
-### ب · `.gitattributes` يفرض LF ✅ **المختار**
-- ✅ **مُودَع في المستودع** — ينطبق على كل نسخة تلقائياً
-- ✅ صريح وقابل للمراجعة
-- ✅ الممارسة المعيارية لمشاريع متعددة المنصات
-- ✅ يميّز النصي عن الثنائي فلا تُفسد الصور
+### B · `.gitattributes` enforces LF ✅ **Selected**
+- ✅ **Committed to repository** — applies automatically to every clone
+- ✅ Explicit and reviewable
+- ✅ Standard industry practice for cross-platform repositories
+- ✅ Distinguishes text from binary, preventing image corruption
 
-### ج · تجاهل المشكلة
-- ❌ ينهار `git diff` من أول دورة
-- ❌ يُفرغ القاعدتين 1 و3 من مضمونهما
+### C · Ignore the problem
+- ❌ `git diff` collapses from round one
+- ❌ Empties Rules 1 and 3 of all practical meaning
 
 ---
 
-## القرار
+## Decision
 
-**`.gitattributes` في جذر المستودع يفرض LF على كل ملف نصي**، مع تحديد الثنائيات صراحةً.
+**A `.gitattributes` file in repository root enforces LF on all text files**, with binaries explicitly designated.
 
 ```gitattributes
 * text=auto eol=lf
@@ -87,7 +87,7 @@ warning: in the working copy of 'apex/apexlang/test/application.apx',
 *.woff2  binary
 ```
 
-ويُضاف احتياطاً محلياً:
+Supplemented with a local safeguard:
 
 ```powershell
 git config core.autocrlf false
@@ -95,46 +95,46 @@ git config core.autocrlf false
 
 ---
 
-## معايير القبول
+## Acceptance Criteria
 
 ```
-[ ] .gitattributes موجود في الجذر ومُودَع
-[ ] git add على حزمة APEXlang لا يُصدر أي تحذير LF/CRLF
-[ ] تعديل سطر واحد في .apx ينتج git diff بسطر واحد
-[ ] إعادة التصدير بلا تعديل تنتج git status نظيفاً
+[ ] .gitattributes exists in root and is committed
+[ ] git add on an APEXlang bundle emits zero LF/CRLF warnings
+[ ] Single-line modification in .apx produces a single-line git diff
+[ ] Re-export without edits yields a clean git status
 ```
 
-**الاختبار الحاسم — البند الرابع:**
+**The decisive test — Criterion 4:**
 
 ```
-apex export → git status → يجب أن يكون "nothing to commit"
+apex export → git status → must be "nothing to commit"
 ```
 
-إن أظهر ملفات متغيّرة بلا تعديل منك، فالإعداد لم يُطبَّق.
+If it shows modified files without user edits, the configuration was not applied.
 
 ---
 
-## العواقب
+## Consequences
 
-### إيجابية
-- `git diff` يُظهر **تعديلك أنت فقط** — المراجعة البشرية تصير ممكنة
-- المستودع متسق عبر أي منصة
-- `validate.sh` يمكنه فحص الفروق بثقة
+### Positive
+- `git diff` shows **only your actual modification** — making human review feasible
+- Repository is consistent across any platform
+- `validate.sh` can inspect diffs reliably
 
-### سلبية
-- ملفات مُودَعة قبل هذا القرار قد تحتاج تطبيعاً:
+### Negative
+- Files committed prior to this decision may require normalization:
   ```
   git add --renormalize .
   ```
-- محرّرات Windows قديمة (Notepad الكلاسيكي) قد تعرض LF كسطر واحد.
-  VS Code — المحرّر المعتمد — يتعامل معها بلا مشكلة.
+- Legacy Windows editors (classic Notepad) may render LF as a single continuous line.
+  VS Code — the project-standard editor — handles LF natively.
 
-### للمراجعة
-لا يُعاد النظر فيه. LF معيار فعلي في أدوات Oracle متعددة المنصات، والقرار يخدم قاعدتين أساسيتين.
+### Review
+Will not be revisited. LF is the de facto standard across multi-platform Oracle tools, and this decision underpins two core constitutional rules.
 
 ---
 
-## المراجع
+## References
 
-- `CONSTITUTION.md` — القاعدة 1 (Export-First) · القاعدة 3 (Git مصدر الحقيقة)
+- `CONSTITUTION.md` — Rule 1 (Export-First) · Rule 3 (Git Is the Truth)
 - [Git — gitattributes documentation](https://git-scm.com/docs/gitattributes)

@@ -1,68 +1,68 @@
-# تطبيق نتائج الجرد على `D:\apex-ai-lab`
+# Applying Audit Results to `D:\apex-ai-lab`
 
-ثلاثة ملفات، ثم إيداع واحد.
+Three files, then a single commit.
 
 ---
 
-## 1 · انسخ الملفين
+## 1 · Copy the Two Files
 
-| نزّل من هنا | ضعه في |
+| Download from here | Place in |
 |---|---|
-| `environment-audit.md` | `D:\apex-ai-lab\docs\00-input\environment-audit.md` (استبدل القالب) |
-| `ADR-001-jdk-21-alongside-26.md` | `D:\apex-ai-lab\docs\05-decisions\ADR-001-jdk-21-alongside-26.md` (جديد) |
+| `environment-audit.md` | `D:\apex-ai-lab\docs\00-input\environment-audit.md` (replace template) |
+| `ADR-001-jdk-21-alongside-26.md` | `D:\apex-ai-lab\docs\05-decisions\ADR-001-jdk-21-alongside-26.md` (new) |
 
 ---
 
-## 2 · حدّث `STATE.md`
+## 2 · Update `STATE.md`
 
-**أ ·** في جدول «الآن»:
+**a ·** In the "Now" table:
 
 ```diff
-- | **الخطوة** | 1 من 14 — جرد البيئة (Environment Audit) |
-- | **آخر تحديث** | 2026-08-17 |
-- | **الحالة** | 🟡 لم يبدأ |
-+ | **الخطوة** | 2 من 14 — تثبيت JDK 21 LTS |
-+ | **آخر تحديث** | 2026-08-17 |
-+ | **الحالة** | 🟢 جارٍ |
+- | **Step** | 1 of 14 — Environment Audit |
+- | **Last Updated** | 2026-08-17 |
+- | **Status** | 🟡 Not started |
++ | **Step** | 2 of 14 — Install JDK 21 LTS |
++ | **Last Updated** | 2026-08-17 |
++ | **Status** | 🟢 In progress |
 ```
 
-**ب ·** في قائمة التثبيت:
+**b ·** In the installation checklist:
 
 ```diff
-- [ ]  1. جرد البيئة — لا تثبّت شيئاً قبل معرفة الموجود
+- [ ]  1. Environment audit — install nothing before knowing what is present
 - [ ]  2. JDK 21 LTS
-+ [x]  1. جرد البيئة — لا تثبّت شيئاً قبل معرفة الموجود
-+ [ ]  2. JDK 21 LTS  ← بجوار JDK 26، لا محلّه (ADR-001)
++ [x]  1. Environment audit — install nothing before knowing what is present
++ [ ]  2. JDK 21 LTS  ← Alongside JDK 26, not replacing it (ADR-001)
 ```
 
-**ج ·** في «قرارات معلّقة» استبدل `_(لا شيء)_` بـ:
+**c ·** Under "Pending Decisions", replace `_(none)_` with:
 
 ```markdown
-| القرار | الحالة | المرجع |
+| Decision | Status | Reference |
 |---|---|---|
-| JDK 21 بجوار 26 لا محلّه | ✅ محسوم | ADR-001 |
-| نموذج Ollama: 7B مكمَّم (Q4) | 🟡 مبدئي — يُراجع في الخطوة 13 | audit §5.1 |
+| JDK 21 alongside 26, not replacing it | ✅ Resolved | ADR-001 |
+| Ollama model: Quantized 7B (Q4) | 🟡 Tentative — review in Step 13 | audit §5.1 |
 ```
 
-**د ·** أضف سطراً في «سجل الجلسات»:
+**d ·** Add a row in "Session Log":
 
 ```markdown
-| 2026-08-17 | Phase 0 | جرد البيئة مكتمل — كُشف تعارض JDK 26 مع ORDS | تثبيت JDK 21 |
+| 2026-08-17 | Phase 0 | Environment audit complete — JDK 26 conflict with ORDS discovered | Install JDK 21 |
 ```
 
 ---
 
-## 3 · احذف الملفات المؤقتة
+## 3 · Remove Temporary Files
 
 ```powershell
 cd D:\apex-ai-lab
 Remove-Item audit-output.txt, collect-audit.ps1
 ```
 
-> `audit-output.txt` يحوي اسم جهازك ومسارات — لا يُودَع.
-> `collect-audit.ps1` أدّى غرضه.
+> `audit-output.txt` contains machine name and local paths — do not commit.
+> `collect-audit.ps1` served its purpose.
 
-إن أردت إبقاء السكربت لإعادة الجرد لاحقاً، أضف بدلاً من حذفه:
+If you wish to retain the script for future audits, add this instead of deleting:
 
 ```powershell
 Add-Content .gitignore "`naudit-output.txt"
@@ -70,7 +70,7 @@ Add-Content .gitignore "`naudit-output.txt"
 
 ---
 
-## 4 · أودِع وادفع
+## 4 · Commit and Push
 
 ```powershell
 git add docs/00-input/environment-audit.md docs/05-decisions/ADR-001-jdk-21-alongside-26.md STATE.md
@@ -93,27 +93,27 @@ git push
 
 ---
 
-## 5 · تحقّق
+## 5 · Verify
 
 ```powershell
 git --no-pager log --oneline -3
 git status
 ```
 
-المتوقع: الإيداع في الأعلى، والشجرة نظيفة، و`up to date with origin/main`.
+Expected: commit at the top, clean tree, and `up to date with origin/main`.
 
 ---
 
-## ثم — الخطوة 2
+## Then — Step 2
 
-اقرأ **ADR-001** كاملاً قبل التنفيذ. خلاصته:
+Read **ADR-001** completely before execution. Summary:
 
 ```
-1. ثبّت JDK 21 LTS  (لا تحذف JDK 26)
-2. JAVA_HOME  →  مسار jdk-21  على مستوى Machine
-3. %JAVA_HOME%\bin  في مقدمة PATH
-4. أغلق الطرفية وافتح جديدة
-5. java -version  →  يجب أن يعرض 21.x.x
+1. Install JDK 21 LTS (do not delete JDK 26)
+2. JAVA_HOME  →  path to jdk-21 at Machine scope
+3. %JAVA_HOME%\bin  at the front of PATH
+4. Close terminal and open a new one
+5. java -version  →  must display 21.x.x
 ```
 
-الصق لي ناتج التحقق حين تنتهي.
+Paste the verification output when finished.

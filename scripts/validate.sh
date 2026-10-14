@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# validate.sh — التحقق من ملفات APEXlang قبل الاستيراد
+# validate.sh — Validate APEXlang files before import
 #
-# البوابة الآلية للـ BUILDER. يعمل في أقل من ثانية،
-# ويكشف أخطاء الصيغة والخصائص غير الصالحة والحقول الناقصة بأرقام أسطرها.
+# The automated gate for the BUILDER. Runs in under a second,
+# detecting syntax errors, invalid properties, and missing fields with line numbers.
 #
-# شغّله قبل كل استيراد. بلا استثناء.
+# Run this before every import. No exceptions.
 
 set -euo pipefail
 
@@ -28,8 +28,8 @@ APP_DIR="$(resolve_apex_app_dir "$ROOT" "${1:-${APEX_APP_DIR:-}}")" || exit $?
 verify_apex_app_identity "$APP_DIR" || exit $?
 
 if [ ! -d "$APP_DIR" ] || [ -z "$(ls -A "$APP_DIR" 2>/dev/null)" ]; then
-  echo "❌ لا توجد ملفات APEXlang في $APP_DIR"
-  echo "   شغّل scripts/export.sh أولاً."
+  echo "❌ No APEXlang files found in $APP_DIR"
+  echo "   Run scripts/export.sh first."
   exit 1
 fi
 
@@ -48,9 +48,9 @@ SQL
 rc=$?
 echo
 if [ $rc -eq 0 ]; then
-  echo "✅ التحقق نجح."
-  echo "   الخطوة التالية: git commit ثم (بموافقة صريحة) scripts/import.sh"
+  echo "✅ Validation succeeded."
+  echo "   Next step: git commit, then (with explicit approval) scripts/import.sh"
 else
-  echo "❌ التحقق فشل. لا تستورد."
+  echo "❌ Validation failed. Do not import."
   exit $rc
 fi

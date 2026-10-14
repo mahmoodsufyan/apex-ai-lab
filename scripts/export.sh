@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# export.sh — تصدير تطبيق APEX بصيغة APEXlang إلى apex/apexlang/
+# export.sh — Export APEX application in APEXlang format to apex/apexlang/
 #
-# هذا هو الأساس لقاعدة Export-First:
-# لا يعدّل الـ AI إلا ملفات خرجت فعلياً من APEX.
+# This is the foundation for the Export-First rule:
+# The AI only modifies files that were actually exported from APEX.
 
 set -euo pipefail
 
@@ -19,13 +19,13 @@ echo "  app id     : $APEX_APP_ID"
 echo "  target     : $OUT"
 echo "──────────────────────────────────────────────"
 
-# تحذير إن كانت هناك تغييرات غير محفوظة — التصدير سيدهسها
+# Warning if uncommitted changes exist — export will overwrite them
 if git -C "$ROOT" rev-parse --git-dir > /dev/null 2>&1; then
   if ! git -C "$ROOT" diff --quiet -- apex/apexlang 2>/dev/null; then
-    echo "⚠️  توجد تغييرات غير مُودَعة في apex/apexlang/"
-    echo "    التصدير سيستبدلها. أودِعها أولاً (git commit) أو تجاهلها."
-    read -r -p "    المتابعة؟ [y/N] " ans
-    [[ "$ans" == "y" || "$ans" == "Y" ]] || { echo "أُلغي."; exit 1; }
+    echo "⚠️  Uncommitted changes exist in apex/apexlang/"
+    echo "    Export will overwrite them. Commit first (git commit) or discard them."
+    read -r -p "    Continue? [y/N] " ans
+    [[ "$ans" == "y" || "$ans" == "Y" ]] || { echo "Cancelled."; exit 1; }
   fi
 fi
 
@@ -36,6 +36,6 @@ exit
 SQL
 
 echo
-echo "✅ تم التصدير."
-echo "   الخطوة التالية:  git add apex/apexlang && git commit -m 'export: baseline'"
-echo "   ثم يمكن للـ BUILDER أن يعدّل هذه الملفات."
+echo "✅ Export complete."
+echo "   Next step:  git add apex/apexlang && git commit -m 'export: baseline'"
+echo "   Then the BUILDER can modify these files."

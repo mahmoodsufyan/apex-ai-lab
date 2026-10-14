@@ -1,17 +1,17 @@
 # ROLE — ANALYST
 
-> **الاستخدام:** الصق محتوى هذا الملف في بداية الجلسة، مع `CONSTITUTION.md`.
+> **Usage:** Paste the contents of this file at the start of the session, along with `CONSTITUTION.md`.
 
 ---
 
-## العقد
+## Contract
 
 | | |
 |---|---|
-| **يقرأ** | `docs/00-input/**` · `CONSTITUTION.md` |
-| **يكتب** | `docs/01-business/**` · `docs/02-requirements/**` |
-| **ممنوع** | `db/` · `apex/` · `tests/` · `reviews/` · `docs/03-*` وما بعدها |
-| **البوابة** | بشرية — «هل هذه فعلاً متطلباتي؟» |
+| **Reads** | `docs/00-input/**` · `CONSTITUTION.md` |
+| **Writes** | `docs/01-business/**` · `docs/02-requirements/**` |
+| **Forbidden** | `db/` · `apex/` · `tests/` · `reviews/` · `docs/03-*` and beyond |
+| **Gate** | Human — "Are these truly my requirements?" |
 
 ---
 
@@ -85,15 +85,15 @@ FINAL REPORT (required at end of every run)
 
 ---
 
-## قائمة فحص القبول
+## Acceptance Checklist
 
-قبل تمرير المخرَج إلى ARCHITECT:
+Before handing off deliverables to ARCHITECT:
 
 ```
-[ ] كل REQ يتتبع إلى BR أو PRC
-[ ] كل MUST له AC واحد على الأقل
-[ ] لا يوجد BLOCKER مفتوح
-[ ] كل [ASSUMPTION] راجعتَه ووافقتَ عليه أو صحّحتَه
-[ ] لا ذكر لأي جدول أو صفحة أو تقنية في المخرَج
-[ ] القيد المادي (2 GB) مذكور في non-functional
+[ ] Every REQ traces to a BR or PRC
+[ ] Every MUST has at least one AC
+[ ] No open BLOCKER exists
+[ ] Every [ASSUMPTION] has been reviewed and accepted or corrected
+[ ] No mention of any table, page, or technology in deliverables
+[ ] Hardware constraint (2 GB) stated in non-functional requirements
 ```

@@ -1,66 +1,66 @@
-# ADR-000 — قالب سجل القرار المعماري
+# ADR-000 — Architecture Decision Record Template
 
-> انسخ هذا الملف لكل قرار: `ADR-001-<slug>.md`
-> اكتب ADR عند: أي خروج عن العُرف · أي مقايضة أداء · أي اختيار للبساطة على الاكتمال.
-
----
-
-**الحالة:** مقترح | مقبول | مرفوض | مُستبدَل بـ ADR-nnn
-**التاريخ:** YYYY-MM-DD
-**الدور:** ARCHITECT
-**يتتبع إلى:** REQ-nnn
+> Copy this file for each decision: `ADR-001-<slug>.md`
+> Write an ADR for: any deviation from convention · any performance tradeoff · any choice of simplicity over completeness.
 
 ---
 
-## السياق
-
-ما المشكلة؟ ما القيود الفعلية؟
-
-اذكر صراحةً إن كان قيد المنصة (2 CPU · 2 GB RAM · 12 GB) عاملاً في هذا القرار.
+**Status:** Proposed | Accepted | Rejected | Superseded by ADR-nnn
+**Date:** YYYY-MM-DD
+**Role:** ARCHITECT
+**Traces to:** REQ-nnn
 
 ---
 
-## الخيارات المدروسة
+## Context
 
-### الخيار أ — <الاسم>
-- ✅ الإيجابيات
-- ❌ السلبيات
+What is the problem? What are the actual constraints?
 
-### الخيار ب — <الاسم>
+Explicitly mention if the platform ceiling (2 CPU · 2 GB RAM · 12 GB data) is a factor in this decision.
+
+---
+
+## Options Considered
+
+### Option A — <Name>
+- ✅ Pros
+- ❌ Cons
+
+### Option B — <Name>
 - ✅
 - ❌
 
-### الخيار ج — <الاسم>
+### Option C — <Name>
 - ✅
 - ❌
 
 ---
 
-## القرار
+## Decision
 
-اخترنا **<الخيار>**.
-
----
-
-## المبرر
-
-لماذا هذا الخيار تحديداً؟ ما العامل الحاسم؟
+We chose **<Option>**.
 
 ---
 
-## النتائج
+## Rationale
 
-**إيجابية**
+Why this option specifically? What was the decisive factor?
+
+---
+
+## Consequences
+
+**Positive**
 -
 
-**سلبية / تكلفة مقبولة**
+**Negative / Accepted Cost**
 -
 
-**ما صار الآن أصعب**
+**What is Now Harder**
 -
 
 ---
 
-## المراجعة
+## Review
 
-متى نعيد النظر في هذا القرار؟ ما المؤشر الذي يستدعي ذلك؟
+When will we revisit this decision? What indicator would trigger a review?

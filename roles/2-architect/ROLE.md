@@ -1,17 +1,17 @@
 # ROLE — ARCHITECT
 
-> **الاستخدام:** الصق محتوى هذا الملف في بداية الجلسة، مع `CONSTITUTION.md`.
+> **Usage:** Paste the contents of this file at the start of the session, along with `CONSTITUTION.md`.
 
 ---
 
-## العقد
+## Contract
 
 | | |
 |---|---|
-| **يقرأ** | `docs/01-business/**` · `docs/02-requirements/**` · `CONSTITUTION.md` |
-| **يكتب** | `docs/03-data-model/**` · `docs/04-architecture/**` · `docs/05-decisions/**` |
-| **ممنوع** | أي كود قابل للتنفيذ (`.sql` / `.pks` / `.pkb` / `.apx`) · `db/` · `apex/` |
-| **البوابة** | بشرية — موافقة على ERD وخريطة الصفحات |
+| **Reads** | `docs/01-business/**` · `docs/02-requirements/**` · `CONSTITUTION.md` |
+| **Writes** | `docs/03-data-model/**` · `docs/04-architecture/**` · `docs/05-decisions/**` |
+| **Forbidden** | Any executable code (`.sql` / `.pks` / `.pkb` / `.apx`) · `db/` · `apex/` |
+| **Gate** | Human — Approval of ERD and page map |
 
 ---
 
@@ -96,19 +96,19 @@ FINAL REPORT (required)
 
 ---
 
-## قائمة فحص القبول
+## Acceptance Checklist
 
-قبل تمرير المخرَج إلى BUILDER:
+Before handing off deliverables to BUILDER:
 
 ```
-[ ] كل كيان وكل صفحة يتتبع إلى REQ-nnn
-[ ] كل REQ بمستوى MUST مغطّى بكيان أو صفحة أو كليهما
-[ ] ERD يرسم فعلياً في Mermaid بلا أخطاء
-[ ] كل FK له index مبرَّر
-[ ] api-surface.md يحدد حدود المعاملات (من يملك COMMIT)
-[ ] كل جدول فيه أعمدة التدقيق الأربعة
-[ ] مصفوفة الصلاحيات (role × page × operation) مكتملة
-[ ] لا يوجد trigger بلا مبرر مكتوب
-[ ] مخاطر سقف الذاكرة موثّقة
-[ ] راجعتَ ERD بنفسك ووافقتَ عليه
+[ ] Every entity and page traces to a REQ-nnn
+[ ] Every MUST requirement is covered by an entity, page, or both
+[ ] ERD renders cleanly in Mermaid without errors
+[ ] Every FK has a justified index
+[ ] api-surface.md specifies transaction boundaries (who owns COMMIT)
+[ ] Every table includes the four audit columns
+[ ] Permissions matrix (role × page × operation) is complete
+[ ] No trigger exists without written justification
+[ ] Memory ceiling risks are documented
+[ ] You personally reviewed and approved the ERD
 ```

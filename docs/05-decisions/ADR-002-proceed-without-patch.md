@@ -1,19 +1,19 @@
-# ADR-002 — المضي على APEX 26.1.0 بلا Patch Set Bundle
+# ADR-002 — Proceeding on APEX 26.1.0 Without Patch Set Bundle
 
 | | |
 |---|---|
-| **الحالة** | ✅ مقبول |
-| **التاريخ** | 2026-08-17 |
-| **المرحلة** | Phase 0 · الخطوة 9 |
-| **يُعدّل** | `CONSTITUTION.md` §سياسة الترقيع · `REFERENCES.md` §3 |
+| **Status** | ✅ Accepted |
+| **Date** | 2026-08-17 |
+| **Phase** | Phase 0 · Step 9 |
+| **Amends** | `CONSTITUTION.md` §Patching Policy · `REFERENCES.md` §3 |
 
 ---
 
-## السياق
+## Context
 
-قرّر `CONSTITUTION.md` أن تطبيق أحدث Patch Set Bundle **إلزامي**، لأن الحزمة تصلح 7 عللاً في APEXlang import/export — أي في قلب أنبوب المشروع.
+`CONSTITUTION.md` originally decided that applying the latest Patch Set Bundle is **mandatory**, because the bundle fixes 7 bugs in APEXlang import/export — the heart of the project pipeline.
 
-عند الوصول إلى التنفيذ تبيّن أن المطوّر **لا يملك حساب My Oracle Support**، وأن الحساب نفسه لا يُمنح بلا عقد دعم مدفوع:
+Upon reaching implementation, it became clear that the developer **does not possess a My Oracle Support account**, and that the account itself is not granted without a paid support contract:
 
 > *"You **do** need a support contract to obtain a My Oracle Support account. You can download patches and updates only if you have a My Oracle Support account."*
 > — [Oracle Docs — Patching FAQ](https://docs.oracle.com/cd/E14571_01/doc.1111/e14143/faq.htm)
@@ -21,160 +21,160 @@
 > *"Instead of individual patch releases, Oracle provides cumulative Patch Set Bundles, **which require a "My Oracle Support" account for download**."*
 > — [endoflife.date/oracle-apex](https://endoflife.date/oracle-apex)
 
-**هذا ليس عائقاً تقنياً قابلاً للحل، بل قيد ترخيصي.** لا توجد طريقة مشروعة للحصول على الحزمة بلا عقد دعم.
+**This is not a solvable technical obstacle, but a licensing constraint.** There is no legitimate way to obtain the bundle without a support contract.
 
-> ⚠️ روابط CDN العامة (`static.oracle.com/cdn/apex/26.1.3/`) تخدم **الملفات الثابتة فقط** — صور وCSS وJS. لا تحوي سكربتات الـpatch للقاعدة، وليست بديلاً.
-
----
-
-## الخيارات
-
-### أ · شراء عقد دعم Oracle
-- ❌ آلاف الدولارات سنوياً لمشروع تعلّم فردي — غير متناسب إطلاقاً
-
-### ب · الانتقال إلى Autonomous Database Always Free
-- ✅ Oracle تطبّق الـPatch Set Bundles تلقائياً
-- ❌ يُلغي معظم Phase 0 (لا تحكّم في القاعدة، لا ORDS محلي)
-- ❌ يخالف هدف الخطة: بناء معمل محلي مملوك بالكامل
-- 💡 **يبقى خياراً مفيداً للتحقق**، لا للتطوير — راجع «التخفيف»
-
-### ج · انتظار الإصدار الكبير التالي (26.2)
-- ✅ الإصلاحات تُدمج في الإصدارات الكبرى المجانية
-- ❌ تعليق المشروع أشهراً بلا مقابل
-
-### د · المضي على 26.1.0 مع تخفيف موجَّه ✅ **المختار**
-- ✅ يبدأ العمل الآن
-- ✅ العلل السبع **معظمها قابل للتجنّب** في هذا المشروع تحديداً — راجع التحليل
-- ⚠️ يتطلب انضباطاً في نقطتين محدّدتين
+> ⚠️ Public CDN links (`static.oracle.com/cdn/apex/26.1.3/`) serve **static files only** — images, CSS, and JS. They do not contain the patch scripts for the database and are not a substitute.
 
 ---
 
-## التحليل: هل العلل السبع تصيبنا فعلاً؟
+## Options
 
-راجعتُ كل علّة مقابل سياق هذا المشروع — **مطوّر واحد · مشروع جديد · بلا plugins · بلا workflows في البداية**:
+### A · Purchase an Oracle support contract
+- ❌ Thousands of dollars annually for an individual learning project — completely disproportionate
 
-| Bug | الوصف | يصيبنا؟ | لماذا |
+### B · Migrate to Autonomous Database Always Free
+- ✅ Oracle applies Patch Set Bundles automatically
+- ❌ Invalidates most of Phase 0 (no control over database, no local ORDS)
+- ❌ Conflicts with plan goal: building a fully owned local lab
+- 💡 **Remains a useful verification option**, not for development — see "Mitigation"
+
+### C · Wait for next major release (26.2)
+- ✅ Fixes are merged into free major releases
+- ❌ Suspends project for months without benefit
+
+### D · Proceed on 26.1.0 with targeted mitigations ✅ **Selected**
+- ✅ Work begins now
+- ✅ The 7 bugs are **mostly avoidable** in this specific project context — see analysis
+- ⚠️ Requires discipline on two specific points
+
+---
+
+## Analysis: Do the 7 Bugs Actually Affect Us?
+
+I reviewed each bug against this project's context — **single developer · new project · zero plugins · zero workflows initially**:
+
+| Bug | Description | Affects Us? | Why |
 |---|---|:---:|---|
-| `39393807` | فشل import مع Workflows متوازية | 🟢 **لا** | لا Workflows في الخطة. Purchase Requisition يستخدم PL/SQL processes |
-| `39359834` | حقل «exported from APEX version» فارغ في **APEXlang UI import** | 🟢 **لا** | نستورد عبر **SQLcl CLI** لا واجهة App Builder |
-| `39474195` | export يُفسد تحليل `f?p` URL مع أعمدة SQL مقتبسة تحوي **فواصل** | 🔴 **نعم** | خطر حقيقي — راجع التخفيف #1 |
-| `39427696` | regression في استيراد workspace files مصدَّرة **قبل 26.1** | 🟢 **لا** | مشروع جديد. لا شيء سابق لـ26.1 |
-| `39420516` | عدم حساب checksum لـ **Master Component** | 🟡 **ربما** | لا مكوّنات مشتركة في الخطة. يُراقَب |
-| `39401806` | فشل import بـ `ORA-20111` مع **plugins** | 🟢 **لا** | لا plugins — والقاعدة السادسة تمنع التعقيد المبكر أصلاً |
-| `39557252` | import لا يحفظ **application locks** | 🟢 **لا** | مطوّر واحد. الأقفال لفرق متعددة |
+| `39393807` | Import failure with parallel Workflows | 🟢 **No** | No Workflows in plan. Purchase Requisition uses PL/SQL processes |
+| `39359834` | "exported from APEX version" field empty in **APEXlang UI import** | 🟢 **No** | We import via **SQLcl CLI**, not the App Builder UI |
+| `39474195` | Export corrupts `f?p` URL parsing with quoted SQL columns containing **commas** | 🔴 **Yes** | Real risk — see Mitigation #1 |
+| `39427696` | Regression importing workspace files exported **prior to 26.1** | 🟢 **No** | Brand new project. Nothing predates 26.1 |
+| `39420516` | Checksum not computed for **Master Component** | 🟡 **Maybe** | No shared components in plan. Monitored |
+| `39401806` | Import failure with `ORA-20111` on **plugins** | 🟢 **No** | Zero plugins — and Rule 6 prevents premature complexity anyway |
+| `39557252` | Import does not preserve **application locks** | 🟢 **No** | Single developer. Locks are for multi-user teams |
 
-### النتيجة
+### Finding
 
-**علّة واحدة فقط تمسّنا فعلياً** — `39474195` — ولها تجنّب مباشر.
+**Only one bug actually touches us** — `39474195` — and it has a direct avoidance workaround.
 
-هذا يُغيّر الحكم: تقييمي السابق «تأجيل الـpatch يضرب الأنبوب» كان صحيحاً **كقاعدة عامة**، لكنه مبالَغ فيه لهذا السياق. العلل السبع تصيب استخدامات متقدّمة — plugins، workflows، مكوّنات مشتركة، فرق متعددة، ترحيل من إصدارات سابقة — ولا شيء منها في Phase 0–6.
-
----
-
-## القرار
-
-**نمضي على APEX 26.1.0 بلا patch**، مع أربعة إجراءات تخفيف مُلزِمة.
+This reframes the verdict: my prior assessment that "deferring the patch breaks the pipeline" was sound **as a general rule**, but overstated for this specific context. The 7 bugs afflict advanced use cases — plugins, workflows, shared master components, multi-developer teams, migrations from legacy versions — none of which exist in Phase 0–6.
 
 ---
 
-## التخفيف
+## Decision
 
-### 1 · ⛔ ممنوع: فواصل داخل أسماء أعمدة SQL المقتبسة
+**Proceed on APEX 26.1.0 without the patch**, subject to four binding mitigations.
 
-هذا التجنّب المباشر لـ `39474195`.
+---
+
+## Mitigations
+
+### 1 · ⛔ Forbidden: Commas inside quoted SQL column aliases
+
+This directly avoids `39474195`.
 
 ```sql
--- ❌ ممنوع — يُفسد تحليل f?p عند التصدير
+-- ❌ Forbidden — corrupts f?p parsing upon export
 SELECT amount AS "Total, USD"      FROM pr_line;
 SELECT name   AS "Last, First"     FROM employee;
 
--- ✅ مسموح
+-- ✅ Permitted
 SELECT amount AS "Total USD"       FROM pr_line;
 SELECT amount AS total_usd         FROM pr_line;
 SELECT name   AS "Last - First"    FROM employee;
 ```
 
-**يُضاف إلى `CONSTITUTION.md` كقيد على BUILDER، ويُفحص في `validate.sh`.**
+**Added to `CONSTITUTION.md` as a constraint on BUILDER, and inspected in `validate.sh`.**
 
-### 2 · تجنّب المكوّنات المعرّضة حتى إشعار آخر
+### 2 · Avoid vulnerable components until further notice
 
-| المكوّن | الحالة |
+| Component | Status |
 |---|---|
-| Plugins | ⛔ ممنوع — القاعدة السادسة تمنعه أصلاً |
-| Workflows | ⛔ مؤجَّل — استخدم PL/SQL processes |
-| Master Components / مشاركة المكوّنات | ⛔ مؤجَّل |
-| APEXlang UI import (واجهة App Builder) | ⛔ **استخدم SQLcl CLI حصراً** |
+| Plugins | ⛔ Forbidden — Rule 6 already forbids this |
+| Workflows | ⛔ Deferred — Use PL/SQL processes |
+| Master Components / Component Sharing | ⛔ Deferred |
+| APEXlang UI import (App Builder interface) | ⛔ **Use SQLcl CLI exclusively** |
 
-أي حاجة لواحد منها تفتح ADR جديداً يعيد تقييم هذا القرار.
+Any requirement for one of these will open a new ADR revisiting this decision.
 
-### 3 · نسخة احتياطية قبل كل استيراد
+### 3 · Backup before every import
 
-الدستور يشترط `git commit` قبل الاستيراد. **نضيف تصدير القاعدة**:
-
-```sql
--- قبل أي import يمسّ schema
--- أو استخدم Working Copy في APEX
-```
-
-بلا patch، أي فشل استيراد يُعالَج بالتراجع لا بالإصلاح.
-
-### 4 · تحقّق دوري من الإصدار
+The Constitution requires `git commit` before import. **We add database export**:
 
 ```sql
-SELECT version_no FROM apex_release;   -- 26.1.0 متوقّع
+-- Before any import affecting schema
+-- Or use Working Copy in APEX
 ```
 
-راجع [صفحة Known Issues](https://www.oracle.com/tools/downloads/apex-downloads/apex-261-known-issues/) **شهرياً**. إن ظهرت علّة جديدة تمسّ استخدامنا المباشر، أعد فتح هذا القرار.
+Without the patch, any import failure is resolved by rolling back, not by in-place fixing.
+
+### 4 · Periodic version verification
+
+```sql
+SELECT version_no FROM apex_release;   -- 26.1.0 expected
+```
+
+Review the [Known Issues page](https://www.oracle.com/tools/downloads/apex-downloads/apex-261-known-issues/) **monthly**. If a new bug appears that directly impacts our usage, reopen this decision.
 
 ---
 
-## معايير القبول
+## Acceptance Criteria
 
 ```
-[ ] APEX 26.1.0 مثبَّت والأنبوب export→edit→validate→import يعمل
-[ ] قيد «لا فواصل في أسماء الأعمدة المقتبسة» في CONSTITUTION.md
-[ ] validate.sh يفحص هذا القيد
-[ ] REFERENCES.md §3 محدَّث ليعكس أننا على 26.1.0 لا 26.1.3
-[ ] قائمة المكوّنات الممنوعة موثّقة في عقد BUILDER
+[ ] APEX 26.1.0 installed and export→edit→validate→import pipeline works
+[ ] "No commas in quoted column aliases" constraint recorded in CONSTITUTION.md
+[ ] validate.sh verifies this constraint
+[ ] REFERENCES.md §3 updated to reflect that we are on 26.1.0, not 26.1.3
+[ ] Forbidden components list documented in BUILDER contract
 ```
 
 ---
 
-## العواقب
+## Consequences
 
-### إيجابية
-- المشروع يبدأ الآن بلا تكلفة
-- القيود المفروضة (لا plugins، لا workflows مبكرة) **تخدم القاعدة السادسة** — أقل تعقيد، لا أكثر
-- التقييد على SQLcl CLI بدل الواجهة يُرسّخ الأتمتة من اليوم الأول
+### Positive
+- Project starts immediately at zero cost
+- Imposed constraints (no plugins, no early workflows) **serve Rule 6** — minimal complexity, not excess
+- Restriction to SQLcl CLI instead of GUI reinforces automation from day one
 
-### سلبية
-- علل غير معروفة قد تظهر — بلا مسار إصلاح
-- **`39474195` يظل خطراً كامناً** إن نُسي القيد
-- عند بلوغ Phase 8 (AI متقدّم) قد تلزم مكوّنات تصطدم بالعلل المؤجَّلة
+### Negative
+- Unknown bugs may surface — without an upstream fix path
+- **`39474195` remains a latent hazard** if the constraint is neglected
+- Reaching Phase 8 (Advanced AI) may require components that collide with deferred bugs
 
-### التراجع
+### Reversal
 
-يُعاد فتح القرار عند أول من هذه:
-1. الحصول على وصول MOS (عمل، عميل، برنامج تعليمي)
-2. صدور APEX 26.2 بالإصلاحات مدمجة
-3. ظهور علّة تصيبنا فعلياً ولا تُتجنَّب
+This decision will be reopened upon the earliest of:
+1. Gaining MOS access (employment, client, educational program)
+2. Release of APEX 26.2 with integrated fixes
+3. Occurrence of an unavoidable bug directly impacting our workflow
 
-### 💡 خيار تحقّق مجاني
+### 💡 Free Verification Option
 
-**Oracle Autonomous Database Always Free** تُطبَّق عليها الحزم تلقائياً. عند الشك في أن سلوكاً غريباً سببه علّة مُصلَحة:
+**Oracle Autonomous Database Always Free** receives automated patch bundles. When suspecting strange behavior is caused by a patched bug:
 
 ```
-صدّر التطبيق  →  استورده على ADB Always Free  →  قارن السلوك
+Export application  →  Import to ADB Always Free  →  Compare behavior
 ```
 
-إن اختلف، فالسبب الـpatch. أداة تشخيص مجانية لا بيئة تطوير.
+If behavior differs, the patch is the cause. This serves as a free diagnostic tool, not a development environment.
 
 ---
 
-## المراجع
+## References
 
-- [Oracle Patching FAQ — عقد الدعم شرط لحساب MOS](https://docs.oracle.com/cd/E14571_01/doc.1111/e14143/faq.htm)
+- [Oracle Patching FAQ — Support contract required for MOS account](https://docs.oracle.com/cd/E14571_01/doc.1111/e14143/faq.htm)
 - [endoflife.date/oracle-apex](https://endoflife.date/oracle-apex)
 - [APEX 26.1 Known Issues](https://www.oracle.com/tools/downloads/apex-downloads/apex-261-known-issues/)
-- `REFERENCES.md` §3 — سياسة الترقيع
-- `CONSTITUTION.md` — سياسة الترقيع
+- `REFERENCES.md` §3 — Patching Policy
+- `CONSTITUTION.md` — Patching Policy

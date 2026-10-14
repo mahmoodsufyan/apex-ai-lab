@@ -1,79 +1,79 @@
-# موجز المشروع — Purchase Requisition & Approval
+# Project Brief — Purchase Requisition & Approval
 
-> هذا هو المُدخل الخام للـ **ANALYST**. عدّله ليطابق واقعك ثم شغّل الدور.
-> النطاق مقصود ضيقاً: مشروع ينتهي أفضل من مشروع مبهر لا ينتهي.
-
----
-
-## الفكرة
-
-نظام طلبات شراء داخلية مع دورة موافقات.
-
-الموظف يقدّم طلب شراء يحتوي بنوداً. مديره المباشر يوافق أو يرفض. عند الموافقة ينتقل الطلب إلى قسم المشتريات للمراجعة النهائية.
+> This is the raw input for the **ANALYST**. Adjust it to reflect your reality, then launch the role.
+> The scope is deliberately narrow: a finished project is better than an impressive unfinished one.
 
 ---
 
-## لماذا هذا النطاق تحديداً
+## The Concept
 
-يحتوي على كل ما يُعلِّم، وينتهي:
+Internal purchase requisition system with an approval workflow.
 
-- علاقة master-detail (طلب ← بنود)
-- دورة حياة بحالات متعددة
-- صلاحيات مختلفة حسب الدور
-- تقارير وتجميعات
-- مجال طبيعي لـ AI Agent
+An employee submits a purchase requisition containing line items. Their direct manager approves or rejects. Upon approval, the requisition proceeds to the procurement department for final review and approval.
 
 ---
 
-## الأدوار
+## Why This Specific Scope
 
-| الدور | ما يفعله |
+Contains everything needed to learn and reach completion:
+
+- Master-detail relationship (Requisition → Lines)
+- Multi-state lifecycle
+- Distinct role-based permissions
+- Reporting and aggregations
+- Natural domain for an AI Agent
+
+---
+
+## Roles
+
+| Role | Responsibilities |
 |---|---|
-| مُقدِّم الطلب | ينشئ ويحرّر ويرسل طلباته · يرى طلباته فقط |
-| المدير المباشر | يوافق أو يرفض طلبات مرؤوسيه · يرى قسمه |
-| موظف المشتريات | يراجع المعتمَد · يرى كل الطلبات · يعتمد نهائياً |
+| Requestor | Creates, edits, and submits requisitions · Views own requisitions only |
+| Direct Manager | Approves or rejects requisitions of direct reports · Views department requisitions |
+| Procurement Officer | Reviews approved requisitions · Views all requisitions · Gives final approval |
 
 ---
 
-## التدفق
+## Workflow
 
 ```
-مسودة  →  مُرسَل  →  موافقة المدير  →  مراجعة المشتريات  →  معتمَد
-                          │                    │
-                          ↓                    ↓
-                       مرفوض               مرفوض
+Draft  →  Submitted  →  Manager Approval  →  Procurement Review  →  Approved
+                              │                         │
+                              ↓                         ↓
+                          Rejected                  Rejected
 ```
 
-قواعد مبدئية:
-- المسودة فقط قابلة للتحرير
-- لا يوافق أحد على طلبه
-- الرفض يتطلب سبباً مكتوباً
-- الطلب بلا بنود لا يُرسَل
+Initial rules:
+- Only Draft requisitions are editable
+- No one may approve their own requisition
+- Rejection requires a written reason
+- A requisition without line items cannot be submitted
 
 ---
 
-## الكيانات المتوقعة (خمسة)
+## Expected Entities (Five)
 
 ```
 DEPARTMENT · EMPLOYEE · PR_REQUEST · PR_LINE · PR_APPROVAL
 ```
 
-> هذا تلميح للـ ANALYST لا تصميم. الـ ARCHITECT هو من يقرر البنية النهائية.
+> This is a hint for the ANALYST, not a design. The ARCHITECT determines the final structure.
 
 ---
 
-## الصفحات المتوقعة (ثمانٍ)
+## Expected Pages (Eight)
 
 ```
-تسجيل الدخول · لوحة المؤشرات · طلباتي · نموذج الطلب (IG للبنود)
-صندوق الموافقات · تفاصيل الطلب · تقرير · إدارة
+Login · Dashboard · My Requests · Request Form (IG for lines)
+Approvals Inbox · Request Details · Reports · Administration
 ```
 
 ---
 
-## AI Agent داخل التطبيق
+## In-App AI Agent
 
-**مساعد المشتريات** — أدوات **قراءة فقط** في الإصدار الأول:
+**Procurement Assistant** — **Read-only** tools in Version 1:
 
 ```
 get_my_requests()
@@ -81,43 +81,43 @@ get_request_status(request_id)
 summarize_pending_approvals()
 ```
 
-لا أدوات إنشاء ولا اعتماد في المرحلة الأولى. تُضاف لاحقاً مع guardrails وموافقة المستخدم.
+No creation or approval tools in Phase 1. Added later with guardrails and user confirmation.
 
 ---
 
-## قيود غير وظيفية
+## Non-Functional Constraints
 
 ```
-المنصة    : 2 CPU · 2 GB RAM · 12 GB — هامش فعلي ~500 MB
-المستخدمون: ~50 موظفاً · ~200 طلب شهرياً
-الواجهة   : عربي RTL + إنجليزي
-الأمن     : لا يرى موظف طلب غيره · الرفض يُسجَّل بسببه
-الأداء    : كل تقرير مُصفَّح (paginated)
-```
-
----
-
-## أسئلة مفتوحة (يجيب عنها الـ ANALYST أو أنت)
-
-```
-Q: هل هناك حد مالي يستدعي موافقة إضافية؟
-Q: هل يمكن سحب الطلب بعد إرساله؟
-Q: هل تُدار قائمة الموردين داخل النظام أم خارجه؟
-Q: هل يُشترط إرفاق عرض سعر؟
-Q: ماذا لو كان المدير المباشر غائباً — تفويض؟
+Platform    : 2 CPU · 2 GB RAM · 12 GB data — effective headroom ~500 MB
+Users       : ~50 employees · ~200 requisitions/month
+Interface   : Arabic RTL + English
+Security    : No employee sees another's request · Rejection recorded with rationale
+Performance : Every report is paginated
 ```
 
 ---
 
-## خارج النطاق صراحةً
+## Open Questions (To be answered by ANALYST or Product Owner)
 
 ```
-❌ أوامر الشراء والاستلام
-❌ إدارة المخزون
-❌ الفواتير والمدفوعات
-❌ التكامل المحاسبي
-❌ تعدد العملات
-❌ تطبيق الجوال
+Q: Is there a financial threshold requiring additional approval?
+Q: Can a requisition be recalled after submission?
+Q: Is the vendor list managed internally or externally?
+Q: Is attaching a quotation mandatory?
+Q: What if the direct manager is on leave — delegation?
 ```
 
-أي طلب لإضافة واحد من هذه = **زحف نطاق**. يُرفض أو يُؤجَّل إلى نسخة ثانية.
+---
+
+## Explicitly Out of Scope
+
+```
+❌ Purchase orders and receiving
+❌ Inventory management
+❌ Invoicing and payments
+❌ General ledger accounting integration
+❌ Multi-currency support
+❌ Mobile application
+```
+
+Any request to add one of these is **scope creep**. Reject it or defer to Version 2.

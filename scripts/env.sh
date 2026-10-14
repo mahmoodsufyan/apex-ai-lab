@@ -6,8 +6,8 @@
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# ── القيم الافتراضية ─────────────────────────────
-SQLCL_CONNECTION="${SQLCL_CONNECTION:-apexlab}"   # اسم اتصال محفوظ في SQLcl
+# ── Default values ────────────────────────────────
+SQLCL_CONNECTION="${SQLCL_CONNECTION:-apexlab}"   # Saved connection name in SQLcl
 APEX_WORKSPACE="${APEX_WORKSPACE:-APEXLAB}"
 APEX_APP_ID="${APEX_APP_ID:-100}"
 # ─────────────────────────────────────────────────
@@ -415,15 +415,15 @@ fi
 
 export SQLCL_CONNECTION APEX_WORKSPACE APEX_APP_ID
 
-# ── فحوص وقائية ──────────────────────────────────
+# ── Preflight checks ──────────────────────────────
 if ! command -v sql > /dev/null 2>&1; then
-  echo "❌ SQLcl (sql) غير موجود في PATH."
-  echo "   المطلوب: SQLcl 26.1.2 (وليس 26.2)"
+  echo "❌ SQLcl (sql) is not found in PATH."
+  echo "   Required: SQLcl 26.1.2 (not 26.2)"
   exit 1
 fi
 
-# تحذير من متغيّر بيئي يكسر SQLcl
+# Warning for environment variable that breaks SQLcl
 if [ -n "${JAVA_TOOL_OPTIONS:-}" ]; then
-  echo "⚠️  JAVA_TOOL_OPTIONS مضبوط: $JAVA_TOOL_OPTIONS"
-  echo "   هذا يُحقن في كل عملية Java وقد يكسر SQLcl. يُنصح بحذفه."
+  echo "⚠️  JAVA_TOOL_OPTIONS is set: $JAVA_TOOL_OPTIONS"
+  echo "   This is injected into every Java process and may break SQLcl. Unsetting it is recommended."
 fi

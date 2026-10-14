@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# import.sh — استيراد APEXlang إلى APEX
+# import.sh — Import APEXlang into APEX
 #
-# ⚠️⚠️⚠️  تحذير  ⚠️⚠️⚠️
-# في APEX 26.1 الاستيراد يستبدل التطبيق **بالكامل**.
-# لا يوجد rollback. لا يوجد استيراد صفحة مفردة.
-# أي عمل غير مُودَع في Git سيضيع نهائياً.
+# ⚠️⚠️⚠️  WARNING  ⚠️⚠️⚠️
+# In APEX 26.1, import replaces the ENTIRE application.
+# No rollback. No single-page import.
+# Any uncommitted work in Git will be permanently lost.
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ APP_DIR="$(resolve_apex_app_dir "$ROOT" "${1:-${APEX_APP_DIR:-}}")" || exit $?
 verify_apex_app_identity "$APP_DIR" || exit $?
 
 echo "══════════════════════════════════════════════"
-echo " ⚠️  APEXlang IMPORT — يستبدل التطبيق بالكامل"
+echo " ⚠️  APEXlang IMPORT — Replaces the entire application"
 echo "══════════════════════════════════════════════"
 echo "  connection : [CONFIGURED]"
 echo "  workspace  : $APEX_WORKSPACE"
@@ -38,44 +38,44 @@ echo "  app id (verified deployment target) : $VERIFIED_APP_ID"
 echo "  source     : $APP_DIR"
 echo
 
-# بوابة 1 — Git نظيف
+# Gate 1 — Clean Git tree
 if git -C "$ROOT" rev-parse --git-dir > /dev/null 2>&1; then
   if ! git -C "$ROOT" diff --quiet || ! git -C "$ROOT" diff --cached --quiet; then
-    echo "❌ توجد تغييرات غير مُودَعة."
-    echo "   الاستيراد بلا commit يعني فقدان القدرة على الرجوع."
-    echo "   نفّذ: git add -A && git commit -m '...'"
+    echo "❌ Uncommitted changes exist."
+    echo "   Importing without a commit means losing the ability to rollback."
+    echo "   Run: git add -A && git commit -m '...'"
     exit 1
   fi
-  echo "✅ Git نظيف — آخر commit: $(git -C "$ROOT" rev-parse --short HEAD)"
+  echo "✅ Clean Git tree — latest commit: $(git -C "$ROOT" rev-parse --short HEAD)"
 else
-  echo "⚠️  هذا ليس مستودع Git. لا توجد شبكة أمان."
+  echo "⚠️  This is not a Git repository. No safety net."
 fi
 
-# بوابة 2 — التحقق
+# Gate 2 — Validation
 echo
-echo "▶ تشغيل التحقق أولاً..."
-bash "$ROOT/scripts/validate.sh" "$APP_DIR" || { echo "❌ التحقق فشل. أُلغي الاستيراد."; exit 1; }
+echo "▶ Running validation first..."
+bash "$ROOT/scripts/validate.sh" "$APP_DIR" || { echo "❌ Validation failed. Import cancelled."; exit 1; }
 
-# بوابة 3 — موافقة بشرية صريحة
+# Gate 3 — Explicit human approval
 echo
 echo "══════════════════════════════════════════════"
-echo " سيُستبدل التطبيق $APEX_APP_ID بالكامل."
-echo " اكتب  IMPORT  للتأكيد، أو أي شيء آخر للإلغاء."
+echo " Application $APEX_APP_ID will be completely replaced."
+echo " Type  IMPORT  to confirm, or anything else to cancel."
 echo "══════════════════════════════════════════════"
 read -r -p "> " confirm
 if [ "$confirm" != "IMPORT" ]; then
-  echo "أُلغي."
+  echo "Cancelled."
   exit 0
 fi
 
 sql -nolog <<SQL
 connect $SQLCL_CONNECTION
--- تجنّب طلب تسجيل الدخول بعد كل استيراد أثناء التطوير
+-- Prevent requiring login after every import during development
 exec apex_application_install.keep_sessions(true);
 apex import -input "$APP_DIR"
 exit
 SQL
 
 echo
-echo "✅ تم الاستيراد."
-echo "   تحقق من التطبيق في المتصفح قبل المتابعة."
+echo "✅ Import complete."
+echo "   Verify the application in the browser before continuing."

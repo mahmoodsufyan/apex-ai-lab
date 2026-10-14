@@ -1,29 +1,29 @@
-# بيانات الاتصال المحلية — لا تُودَع أبداً
+# Local connection settings — never commit
 scripts/env.local.sh
 
-# مخرجات SQLcl و Liquibase
+# SQLcl and Liquibase outputs
 .dbtools/
 dist/
 *.log
 
-# سجلات ومؤقتات
+# Logs and temporary files
 tmp/
 *.tmp
 *.bak
 *~
 
-# نظام التشغيل
+# Operating system
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# المحررات
+# Editors
 .idea/
 *.swp
 *.swo
 .vscode/settings.json
 
-# أسرار
+# Secrets
 *.pem
 *.key
 wallet/

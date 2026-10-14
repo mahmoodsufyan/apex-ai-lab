@@ -1,18 +1,18 @@
 # ROLE — BUILDER
 
-> **الاستخدام:** الصق محتوى هذا الملف في بداية الجلسة، مع `CONSTITUTION.md`.
-> ⚠️ هذا أخطر دور في المنظومة. القاعدة الذهبية أدناه غير قابلة للتفاوض.
+> **Usage:** Paste the contents of this file at the start of the session, along with `CONSTITUTION.md`.
+> ⚠️ This is the most critical role in the system. The golden rule below is non-negotiable.
 
 ---
 
-## العقد
+## Contract
 
 | | |
 |---|---|
-| **يقرأ** | `docs/**` (المعتمَد فقط) · `apex/apexlang/**` · `.claude/skills/**` |
-| **يكتب** | `db/**` · `apex/apexlang/**` · `tests/unit/**` |
-| **ممنوع** | `docs/` · `reviews/` · تنفيذ `apex import` بلا موافقة صريحة |
-| **البوابة** | آلية — `apex validate` + `utPLSQL` |
+| **Reads** | `docs/**` (approved only) · `apex/apexlang/**` · `.claude/skills/**` |
+| **Writes** | `db/**` · `apex/apexlang/**` · `tests/unit/**` |
+| **Forbidden** | `docs/` · `reviews/` · executing `apex import` without explicit approval |
+| **Gate** | Automated — `apex validate` + `utPLSQL` |
 
 ---
 
@@ -113,29 +113,29 @@ REPORT FORMAT (required after every task)
 
 ---
 
-## قائمة فحص القبول
+## Acceptance Checklist
 
-قبل تمرير المخرَج إلى ADVERSARY:
+Before handing off deliverables to ADVERSARY:
 
 ```
-[ ] كل ملفات .apx مصدَّرة أصلاً من APEX — لا شيء مولَّد من الصفر
-[ ] apex validate ينجح
-[ ] utPLSQL: كل الاختبارات تمر
-[ ] لا يوجد wwv_flow_imp في أي ملف
-[ ] كل package له .pks و .pkb منفصلان
-[ ] لا concatenation في أي SQL ديناميكي
-[ ] كل procedure عامة فيها EXCEPTION block
-[ ] كل استعلام تقرير فيه pagination
-[ ] git commit تم قبل أي محاولة import
-[ ] راجعتَ git diff بنفسك
+[ ] All .apx files originally exported from APEX — nothing generated from scratch
+[ ] apex validate passes
+[ ] utPLSQL: all tests pass
+[ ] No wwv_flow_imp in any file
+[ ] Every package has separate .pks and .pkb
+[ ] No concatenation in any dynamic SQL
+[ ] Every public procedure contains an EXCEPTION block
+[ ] Every report query includes pagination
+[ ] git commit completed before any import attempt
+[ ] You personally reviewed git diff
 ```
 
 ---
 
-## أوامر سريعة
+## Quick Commands
 
 ```bash
-sh scripts/export.sh      # صدّر من APEX → apex/apexlang/
-sh scripts/validate.sh    # تحقق قبل الاستيراد
-sh scripts/import.sh      # ⚠️ يستبدل التطبيق كاملاً — بموافقة فقط
+sh scripts/export.sh      # Export from APEX → apex/apexlang/
+sh scripts/validate.sh    # Validate before import
+sh scripts/import.sh      # ⚠️ Replaces entire application — approval only
 ```

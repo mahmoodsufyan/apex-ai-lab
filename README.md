@@ -1,51 +1,51 @@
 # Oracle APEX AI Lab
 
-مستودع هندسة تطبيقات Oracle APEX بمساعدة AI، مبني على **APEX 26.1 + APEXlang + Oracle AI Database 26ai**.
+An AI-assisted Oracle APEX engineering lab, built on **APEX 26.1 + APEXlang + Oracle AI Database 26ai**.
 
-> **القاعدة الوحيدة التي إن حفظتها كفت:**
-> الـ AI لا يكتب `.apx` من الصفر. يعدّل ملفات مصدَّرة حقيقية، ويُتحقَّق منها قبل الاستيراد.
+> **The golden rule to remember:**
+> The AI never writes `.apx` from scratch. It modifies real exported files, and these are validated before import.
 
 ---
 
-## البدء
+## Getting Started
 
 ```bash
 # 1. Connection settings (SCR-001)
 cp scripts/env.local.template.sh scripts/env.local.sh
 # Edit SQLCL_CONNECTION, APEX_WORKSPACE and APEX_APP_ID as declarative data only
 
-# 2. Skills الرسمية من Oracle
+# 2. Official Oracle Skills
 npx skills add oracle/skills/apex
 npx skills add oracle/skills/db
 
-# 3. صلاحيات التنفيذ
+# 3. Execution permissions
 chmod +x scripts/*.sh
 
-# 4. أول تصدير
+# 4. First export
 sh scripts/export.sh
 ```
 
 ---
 
-## الهيكل
+## Repository Structure
 
 ```
-CONSTITUTION.md      ← الدستور: القواعد الست ومصفوفة الصلاحيات
-REFERENCES.md        ← الإصدارات ومتطلبات التثبيت — الموضع الوحيد للأرقام
-STATE.md             ← أين أنت الآن — حدّثه كل جلسة
+CONSTITUTION.md      ← The Constitution: The Six Rules and permissions matrix
+REFERENCES.md        ← Versions and installation prerequisites — single location for numbers
+STATE.md             ← Where you are now — update each session
 
 .claude/
-  CLAUDE.md          ← سياق البيئة (Codex: انسخه إلى AGENTS.md)
-  skills/            ← من oracle/skills — لا تكتبها بنفسك
+  CLAUDE.md          ← Environment context (Codex: copy to AGENTS.md)
+  skills/            ← From oracle/skills — never author manually
 
-roles/               ← عقود الأدوار الأربعة
-  1-analyst/         ← متطلبات
-  2-architect/       ← نموذج بيانات + معمارية
-  3-builder/         ← تنفيذ
-  4-adversary/       ← أمن + أداء + مراجعة
+roles/               ← Contracts for the four roles
+  1-analyst/         ← Requirements
+  2-architect/       ← Data model + architecture
+  3-builder/         ← Implementation
+  4-adversary/       ← Security + performance + review
 
 docs/
-  00-input/          ← مدخلاتك الخام
+  00-input/          ← Raw inputs
   01-business/       ← ANALYST
   02-requirements/   ← ANALYST
   03-data-model/     ← ARCHITECT
@@ -53,102 +53,102 @@ docs/
   05-decisions/      ← ARCHITECT (ADRs)
 
 db/                  ← BUILDER
-apex/apexlang/       ← BUILDER — مصدر الحقيقة للتطبيق
+apex/apexlang/       ← BUILDER — source of truth for the application
 tests/               ← BUILDER
-reviews/             ← ADVERSARY فقط
-evals/               ← قياس جودة الأدوار
-scripts/             ← أتمتة
+reviews/             ← ADVERSARY only
+evals/               ← Role quality evaluation
+scripts/             ← Automation
 ```
 
 ---
 
-## الأدوار
+## Roles
 
 ```
-     مُدخلاتك
-        │
-        ▼
-   [1] ANALYST      متطلبات + معايير قبول
-        │
-     🚦 بوابة بشرية
-        ▼
-   [2] ARCHITECT    ERD + خريطة صفحات + ADRs
-        │
-     🚦 بوابة بشرية
-        ▼
-   [3] BUILDER      PL/SQL API → APEXlang
-        │
-     🤖 validate + utPLSQL
-        ▼
-   [4] ADVERSARY    أمن + أداء + مراجعة كود
-        │
-     🚦 PASS / FAIL / BLOCKED
-        ▼
-   [5] RELEASE      سكربت، ليس AI
+      Your Input
+         │
+         ▼
+    [1] ANALYST      Requirements + acceptance criteria
+         │
+      🚦 Human Gate
+         ▼
+    [2] ARCHITECT    ERD + page map + ADRs
+         │
+      🚦 Human Gate
+         ▼
+    [3] BUILDER      PL/SQL API → APEXlang
+         │
+      🤖 validate + utPLSQL
+         ▼
+    [4] ADVERSARY    Security + performance + code review
+         │
+      🚦 PASS / FAIL / BLOCKED
+         ▼
+    [5] RELEASE      Script, not AI
 ```
 
-**الـ Orchestrator هو أنت.** البوابات الأربع هي نقاط قرارك.
+**The Orchestrator is you.** The gates are your decision points.
 
-### طريقة الاستخدام
+### Usage Pattern
 
-في بداية كل جلسة:
+At the start of each session:
 
 ```
-اقرأ CONSTITUTION.md و roles/2-architect/ROLE.md.
-أنت الآن ARCHITECT. التزم بمصفوفة الصلاحيات.
-المهمة: <...>
+Read CONSTITUTION.md and roles/2-architect/ROLE.md.
+You are now ARCHITECT. Adhere to the permissions matrix.
+Task: <...>
 ```
 
-ثم أعطِ **الملفات ذات الصلة فقط** — لا المستودع كله.
+Then provide **relevant files only** — not the entire repository.
 
 ---
 
-## الأوامر
+## Commands
 
-| الأمر | الوظيفة |
+| Command | Function |
 |---|---|
-| `sh scripts/export.sh` | APEX → `apex/apexlang/` — شغّله أولاً دائماً |
-| `sh scripts/validate.sh` | تحقق قبل الاستيراد |
-| `sh scripts/import.sh` | ⚠️ يستبدل التطبيق كاملاً — بموافقة صريحة |
-| `sh scripts/release.sh` | بوابة الإصدار GO/NO-GO |
+| `sh scripts/export.sh` | APEX → `apex/apexlang/` — run first, always |
+| `sh scripts/validate.sh` | Validate before import |
+| `sh scripts/import.sh` | ⚠️ Replaces entire application — explicit approval only |
+| `sh scripts/release.sh` | Release gate GO/NO-GO |
 
 ---
 
-## البيئة
+## Environment
 
 ```
 Oracle AI Database 26ai Free   ← 2 CPU · 2 GB RAM · 12 GB
-Oracle APEX 26.1               ← + Patch Bundle 39179920 (إلزامي)
-ORDS 26.1.1+                   ← يُثبَّت قبل APEX
-SQLcl 26.1.2                   ← ليس 26.2
+Oracle APEX 26.1               ← (+ Patch Bundle 39179920 where supported; see ADR-002)
+ORDS 26.1.1+                   ← Installed before APEX
+SQLcl 26.1.2                   ← Not 26.2
 JDK 21 LTS
-Ollama                         ← LLM محلي، صفر تكلفة
+Ollama                         ← Local LLM, zero cost
 ```
 
-⚠️ **قيد الذاكرة حقيقي:** APEX وحده يطلب SGA 1200MB + PGA 300MB من أصل 2 GB. الهامش الفعلي ~500 MB. صمّم على هذا الأساس.
+⚠️ **Real memory constraint:** APEX alone claims SGA 1200MB + PGA 300MB out of 2 GB. Effective headroom is ~500 MB. Design accordingly.
 
 ---
 
-## الوثائق المرجعية
+## Reference Documents
 
-| الملف | المحتوى | متى تقرأه |
+| File | Content | When to Read |
 |---|---|---|
-| `CONSTITUTION.md` | القواعد الملزمة | **كل جلسة، كل دور** |
-| `STATE.md` | أين نحن الآن | بداية ونهاية كل جلسة |
-| `docs/PLAN.md` | الخطة المعتمَدة — 8 مراحل / 40 أسبوعاً | عند بداية كل مرحلة |
-| `REFERENCES.md` | الإصدارات · متطلبات التثبيت · سياسة الترقيع | عند التثبيت أو الترقية |
+| `CONSTITUTION.md` | Binding rules | **Every session, every role** |
+| `STATE.md` | Current status | Beginning and end of each session |
+| `docs/PLAN.md` | Approved plan — 8 phases / 40 weeks | At start of each phase |
+| `REFERENCES.md` | Versions · prerequisites · patching policy | Upon install or upgrade |
 
-عند التعارض: **`CONSTITUTION.md` يسبق `docs/PLAN.md`.**
-وأرقام الإصدارات في `REFERENCES.md` **وحده** — لا تُكرَّر في غيره.
+In case of conflict: **`CONSTITUTION.md` takes precedence over `docs/PLAN.md`.**
+Version numbers live in `REFERENCES.md` **alone** — not duplicated elsewhere.
 
 ---
 
-## القيود المعروفة في APEX 26.1
+## Known Constraints in APEX 26.1
 
 ```
-❌ لا استيراد صفحة مفردة — التطبيق كاملاً فقط
-❌ لا rollback بعد الاستيراد
-❌ runtime data لا تُصدَّر (report settings, subscriptions, workflow instances)
-⚠️ يتطلب schema واحداً على الأقل REST-enabled
-⚠️ SQLcl 26.2 يُفسد static files — ابقَ على 26.1.2
+❌ No single-page import — full application replacement only
+❌ No rollback after import
+❌ Runtime data is not exported (report settings, subscriptions, workflow instances)
+⚠️ Requires at least one REST-enabled schema
+⚠️ SQLcl 26.2 corrupts static files — remain on 26.1.2
 ```

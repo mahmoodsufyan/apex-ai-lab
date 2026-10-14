@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# push-to-github.sh — إنشاء مستودع GitHub ورفع المشروع إليه
+# push-to-github.sh — Create GitHub repository and push project to it
 #
-# الاستخدام:
+# Usage:
 #   sh scripts/push-to-github.sh <github-username> [repo-name] [private|public]
 #
-# يتطلب أحد الاثنين:
-#   أ) gh CLI مثبتاً ومسجَّل الدخول   →  ينشئ المستودع تلقائياً
-#   ب) مستودع فارغ أنشأته يدوياً      →  يربطه ويرفع
+# Requires one of the two:
+#   a) gh CLI installed and authenticated -> creates repository automatically
+#   b) Empty repository created manually   -> connects and pushes
 
 set -euo pipefail
 
@@ -15,8 +15,8 @@ REPO="${2:-apex-ai-lab}"
 VIS="${3:-private}"
 
 if [ -z "$USER" ]; then
-  echo "الاستخدام: sh scripts/push-to-github.sh <github-username> [repo-name] [private|public]"
-  echo "مثال    : sh scripts/push-to-github.sh myname apex-ai-lab private"
+  echo "Usage: sh scripts/push-to-github.sh <github-username> [repo-name] [private|public]"
+  echo "Example : sh scripts/push-to-github.sh myname apex-ai-lab private"
   exit 1
 fi
 
@@ -24,34 +24,34 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "──────────────────────────────────────────────"
-echo " رفع إلى GitHub"
-echo "  المستخدم : $USER"
-echo "  المستودع : $REPO"
-echo "  الظهور   : $VIS"
+echo " Push to GitHub"
+echo "  User       : $USER"
+echo "  Repository : $REPO"
+echo "  Visibility : $VIS"
 echo "──────────────────────────────────────────────"
 
-# ── فحص أمني قبل الرفع ─────────────────────────
+# ── Pre-push security check ────────────────────────
 echo
-echo "▶ فحص أمني..."
+echo "▶ Security check..."
 if git ls-files | grep -iE 'env\.local|credential|\.pem$|\.key$|wallet|\.netrc'; then
-  echo "❌ يوجد ملف حساس متتبَّع. أزله قبل الرفع:"
+  echo "❌ Sensitive tracked file found. Remove it before pushing:"
   echo "   git rm --cached <file>"
   exit 1
 fi
-echo "  ✅ لا ملفات حساسة"
+echo "  ✅ No sensitive files"
 
-# ── التأكد من وجود إيداعات ──────────────────────
+# ── Verify commits exist ───────────────────────────
 if ! git rev-parse HEAD > /dev/null 2>&1; then
-  echo "❌ لا توجد إيداعات. نفّذ: git add -A && git commit -m 'initial'"
+  echo "❌ No commits found. Run: git add -A && git commit -m 'initial'"
   exit 1
 fi
 
 git branch -M main
 
-# ── المسار أ: gh CLI ────────────────────────────
+# ── Path A: gh CLI ─────────────────────────────────
 if command -v gh > /dev/null 2>&1 && gh auth status > /dev/null 2>&1; then
   echo
-  echo "▶ استخدام gh CLI..."
+  echo "▶ Using gh CLI..."
   gh repo create "$USER/$REPO" \
     --"$VIS" \
     --source=. \
@@ -59,23 +59,23 @@ if command -v gh > /dev/null 2>&1 && gh auth status > /dev/null 2>&1; then
     --description "Oracle APEX AI Engineering Lab — APEX 26.1 + APEXlang + multi-role AI pipeline" \
     --push
   echo
-  echo "✅ تم. المستودع: https://github.com/$USER/$REPO"
+  echo "✅ Done. Repository: https://github.com/$USER/$REPO"
   exit 0
 fi
 
-# ── المسار ب: يدوي ──────────────────────────────
+# ── Path B: Manual ─────────────────────────────────
 echo
-echo "⚠️  gh CLI غير متاح أو غير مسجَّل الدخول."
+echo "⚠️  gh CLI is unavailable or not authenticated."
 echo
-echo "أنشئ المستودع يدوياً أولاً:"
-echo "  1. افتح https://github.com/new"
-echo "  2. الاسم: $REPO"
-echo "  3. الظهور: $VIS"
-echo "  4. ❗ لا تضف README ولا .gitignore ولا LICENSE (اتركه فارغاً تماماً)"
+echo "Create the empty repository manually first:"
+echo "  1. Open https://github.com/new"
+echo "  2. Name: $REPO"
+echo "  3. Visibility: $VIS"
+echo "  4. ❗ Do not add README, .gitignore, or LICENSE (leave it completely empty)"
 echo "  5. Create repository"
 echo
-read -r -p "هل أنشأتَ المستودع الفارغ؟ [y/N] " ans
-[[ "$ans" == "y" || "$ans" == "Y" ]] || { echo "أُلغي."; exit 1; }
+read -r -p "Did you create the empty repository? [y/N] " ans
+[[ "$ans" == "y" || "$ans" == "Y" ]] || { echo "Cancelled."; exit 1; }
 
 if git remote get-url origin > /dev/null 2>&1; then
   git remote set-url origin "https://github.com/$USER/$REPO.git"
@@ -84,12 +84,12 @@ else
 fi
 
 echo
-echo "▶ الرفع..."
-echo "  عند طلب كلمة المرور، استخدم Personal Access Token (لا كلمة مرور الحساب)."
-echo "  أنشئ واحداً من: https://github.com/settings/tokens  (صلاحية: repo)"
+echo "▶ Pushing..."
+echo "  When prompted for password, use a Personal Access Token (not account password)."
+echo "  Create one from: https://github.com/settings/tokens  (scope: repo)"
 echo
 
 git push -u origin main
 
 echo
-echo "✅ تم. المستودع: https://github.com/$USER/$REPO"
+echo "✅ Done. Repository: https://github.com/$USER/$REPO"

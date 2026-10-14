@@ -1,35 +1,35 @@
-# Environment Audit — جرد البيئة
+# Environment Audit
 
-> **Phase 0 · الخطوة 1** — مكتمل.
+> **Phase 0 · Step 1** — Completed.
 
 | | |
 |---|---|
-| **التاريخ** | 2026-08-17 |
-| **الجهاز** | `DESKTOP-D411ECA` |
-| **نظام التشغيل** | Windows 11 Pro x64 · Build **22621** (22H2) |
-| **المستخدم** | `HP` — بصلاحية مسؤول ✅ |
-| **الحالة** | ✅ مكتمل — **تعارض واحد يحتاج إجراءً** |
+| **Date** | 2026-08-17 |
+| **Machine** | `DESKTOP-D411ECA` |
+| **Operating System** | Windows 11 Pro x64 · Build **22621** (22H2) |
+| **User** | `HP` — with Administrator privileges ✅ |
+| **Status** | ✅ Completed — **One conflict requiring action** |
 
 ---
 
 ## 1. Java
 
-| البند | الناتج | ملاحظة |
+| Item | Result | Note |
 |---|---|---|
-| `java -version` | ❌ **فشل** | رغم وجود java في PATH — راجع 1.2 |
-| `where java` | `C:\Program Files\Common Files\Oracle\Java\javapath\java.exe` | وصلة Oracle، لا JDK فعلي |
-| `JAVA_HOME` | **غير مضبوط** | يجب ضبطه |
-| المثبَّت على القرص | `C:\Program Files\Java\jdk-26` | **JDK 26** |
-| السجل | `JDK 26` | مدخل واحد |
+| `java -version` | ❌ **Failed** | Despite java being on PATH — see 1.2 |
+| `where java` | `C:\Program Files\Common Files\Oracle\Java\javapath\java.exe` | Oracle symlink directory, not actual JDK |
+| `JAVA_HOME` | **Not set** | Must be configured |
+| Installed on disk | `C:\Program Files\Java\jdk-26` | **JDK 26** |
+| Registry | `JDK 26` | Single entry |
 
-### 1.1 ⚠️ التعارض: JDK 26 غير مدعوم
+### 1.1 ⚠️ Conflict: JDK 26 is unsupported
 
-**المثبَّت 26. والمطلوب 17 أو 21 — لا غير.**
+**Installed version is 26. Required is 17 or 21 — nothing else.**
 
 > *"Oracle REST Data Services requires Java 17, or 21."*
-> — ORDS Installation Checklist §1.1 · وتتكرر في كل Release Notes حتى 25.4.2
+> — ORDS Installation Checklist §1.1 · Repeated in all Release Notes through 25.4.2
 
-ORDS يفحص نسخة Java عند التشغيل ويرفض غير المدعوم صراحةً:
+ORDS checks the Java version on startup and explicitly rejects unsupported versions:
 
 ```
 Error: ORDS requires Java 17 and above to run.
@@ -37,198 +37,198 @@ Error: ORDS requires Java 17 and above to run.
        Please set JAVA_HOME to appropriate version.
 ```
 
-الرسالة تقول «17 and above» لكن **قائمة الدعم الرسمية تحصرها في 17 و21**. تشغيل ORDS على 26 غير مدعوم، وإن عمل فبلا ضمان — وأنت تبني عليه 40 أسبوعاً.
+The message says "17 and above" but **the official support list restricts it to 17 and 21**. Running ORDS on 26 is unsupported, and even if it functions, it comes without warranty — and you are building a 40-week project on top of it.
 
-**هذا بالضبط ما وُجدت الخطوة 1 لأجله.** لو ثبّتنا ORDS مباشرة لاصطدمنا به بعد ثلاث خطوات، وبعد تثبيت قاعدة بيانات كاملة.
+**This is precisely why Step 1 exists.** Had we installed ORDS directly, we would have collided with this failure three steps later, after installing an entire database.
 
-### 1.2 لماذا فشل `java -version`
+### 1.2 Why `java -version` failed
 
-`where java` يجد `javapath` لكن الأمر يفشل — أي أن **وصلات `javapath` مكسورة**. هذا المجلد يحوي symlinks تُنشئها مثبِّتات Oracle Java وتشير إلى آخر JRE مثبَّت. عند تثبيت JDK 26 (أو إزالة JRE سابق) بقيت الوصلات معلّقة.
+`where java` locates `javapath` but the command fails — meaning the **`javapath` symlinks are broken**. This folder contains symlinks created by Oracle Java installers pointing to the latest installed JRE. Upon installing JDK 26 (or removing a prior JRE), the links were left dangling.
 
-**غير ضار الآن**، وسيُحلّ تلقائياً عند ضبط `JAVA_HOME` ووضع `%JAVA_HOME%\bin` **قبل** `javapath` في PATH.
+**Harmless right now**, and automatically resolved once `JAVA_HOME` is set and `%JAVA_HOME%\bin` is placed **before** `javapath` in PATH.
 
-### 1.3 القرار
+### 1.3 Decision
 
-| البند | القرار |
+| Item | Decision |
 |---|---|
-| JDK 26 | ☑ **إبقاء** — لا تحذفه، قد يخدم أدوات أخرى |
-| JDK 21 LTS | ☑ **تثبيت** — بجواره، لا محلّه |
-| `JAVA_HOME` | ☑ **ضبط** على مسار JDK 21 |
-| PATH | ☑ `%JAVA_HOME%\bin` **قبل** `javapath` |
+| JDK 26 | ☑ **Retain** — do not delete; may serve other tools |
+| JDK 21 LTS | ☑ **Install** — alongside 26, not replacing it |
+| `JAVA_HOME` | ☑ **Set** to JDK 21 path |
+| PATH | ☑ `%JAVA_HOME%\bin` **before** `javapath` |
 
-راجع `docs/05-decisions/ADR-001-jdk-21-alongside-26.md`.
+See `docs/05-decisions/ADR-001-jdk-21-alongside-26.md`.
 
 ---
 
-## 2. متغيرات البيئة الحسّاسة
+## 2. Sensitive Environment Variables
 
-| المتغيّر | القيمة | من يستخدمه؟ | القرار |
+| Variable | Value | Used by? | Decision |
 |---|---|---|---|
-| `JAVA_TOOL_OPTIONS` | **غير مضبوط** | — | ☑ لا إجراء |
-| `_JAVA_OPTIONS` | **غير مضبوط** | — | ☑ لا إجراء |
-| `JDK_JAVA_OPTIONS` | **غير مضبوط** | — | ☑ لا إجراء |
-| `ORACLE_HOME` | **غير مضبوط** | — | ☑ لا إجراء |
-| `ORACLE_BASE` | **غير مضبوط** | — | ☑ لا إجراء |
-| `TNS_ADMIN` | **غير مضبوط** | — | ☑ لا إجراء |
-| `ORACLE_SID` | **غير مضبوط** | — | ☑ لا إجراء |
-| `CLASSPATH` | **غير مضبوط** | — | ☑ لا إجراء |
-| `JAVA_HOME` | **غير مضبوط** | — | ☑ **يُضبط** على JDK 21 |
+| `JAVA_TOOL_OPTIONS` | **Not set** | — | ☑ No action |
+| `_JAVA_OPTIONS` | **Not set** | — | ☑ No action |
+| `JDK_JAVA_OPTIONS` | **Not set** | — | ☑ No action |
+| `ORACLE_HOME` | **Not set** | — | ☑ No action |
+| `ORACLE_BASE` | **Not set** | — | ☑ No action |
+| `TNS_ADMIN` | **Not set** | — | ☑ No action |
+| `ORACLE_SID` | **Not set** | — | ☑ No action |
+| `CLASSPATH` | **Not set** | — | ☑ No action |
+| `JAVA_HOME` | **Not set** | — | ☑ **Set** to JDK 21 |
 
-> ✅ **صفر متغيرات مضبوطة على مستوى Machine أو User.**
-> لا شيء يُحذف. الخطر الذي حذّر منه الدستور — حذف `JAVA_TOOL_OPTIONS` أعمى — **غير موجود أصلاً**.
-> صفحة بيضاء تماماً.
+> ✅ **Zero variables set at Machine or User scope.**
+> Nothing to delete. The danger warned against in the Constitution — blindly deleting `JAVA_TOOL_OPTIONS` — **does not exist here**.
+> Completely clean slate.
 
-**مسارات PATH ذات الصلة:**
+**Relevant PATH directories:**
 
 ```
-C:\Program Files\Common Files\Oracle\Java\javapath    ← وصلات مكسورة (راجع 1.2)
+C:\Program Files\Common Files\Oracle\Java\javapath    ← Broken symlinks (see 1.2)
 C:\Program Files\nodejs\
 ```
 
 ---
 
-## 3. Oracle / ORDS مثبَّت مسبقاً
+## 3. Pre-Existing Oracle / ORDS
 
-| البند | الناتج |
+| Item | Result |
 |---|---|
-| خدمات Oracle | **لا شيء** |
-| مجلدات تثبيت | **لا شيء** — لا `C:\app` ولا `C:\oracle` ولا نظائرها |
-| ORDS قائم | **لا** |
-| برامج مسجّلة | `vs_SQLClickOnceBootstrappermsi [17.14.36015]` |
+| Oracle Services | **None** |
+| Installation directories | **None** — no `C:\app`, no `C:\oracle`, nor equivalents |
+| Existing ORDS | **No** |
+| Registered programs | `vs_SQLClickOnceBootstrappermsi [17.14.36015]` |
 
-> **`vs_SQLClickOnceBootstrappermsi` ليس Oracle.** هو مكوّن Visual Studio، التقطه الفلتر لاحتوائه «SQL». **إيجابية كاذبة — تجاهله.**
+> **`vs_SQLClickOnceBootstrappermsi` is not Oracle.** It is a Visual Studio component picked up by the filter because it contains "SQL". **False positive — ignore.**
 
-✅ **لا تثبيت Oracle سابق. لا تعايُش، ولا إزالة، ولا ADR.** تثبيت نظيف.
+✅ **No prior Oracle installation. No coexistence, no cleanup, no ADR needed.** Clean install.
 
 ---
 
-## 4. المنافذ
+## 4. Ports
 
-| المنفذ | الاستخدام المخطَّط | الحالة |
+| Port | Planned Usage | Status |
 |---|---|:---:|
-| `1521` | Oracle Listener | ✅ **حر** |
-| `8080` | ORDS | ✅ **حر** |
-| `8443` | ORDS HTTPS | ✅ **حر** |
-| `11434` | Ollama | ✅ **حر** |
-| `5500` | EM Express | ✅ **حر** |
+| `1521` | Oracle Listener | ✅ **Free** |
+| `8080` | ORDS | ✅ **Free** |
+| `8443` | ORDS HTTPS | ✅ **Free** |
+| `11434` | Ollama | ✅ **Free** |
+| `5500` | EM Express | ✅ **Free** |
 
-✅ **صفر تعارضات.** لا قرار مؤجَّل، ولا منفذ بديل. المنافذ الافتراضية كلها متاحة.
+✅ **Zero conflicts.** No deferred decisions, no alternate ports needed. All default ports are available.
 
-**القرار:** استخدم الافتراضي في كل شيء — `1521` للقاعدة، `8080` لـ ORDS، `11434` لـ Ollama.
+**Decision:** Use defaults for everything — `1521` for the database, `8080` for ORDS, `11434` for Ollama.
 
 ---
 
-## 5. الموارد
+## 5. Resources
 
-| المورد | المتاح | المطلوب | الحكم |
+| Resource | Available | Required | Assessment |
 |---|---|---|:---:|
-| RAM الكلي | **15.91 GB** | 26ai Free يسقُف نفسه عند 2 GB | ✅ وافر |
-| RAM الحر وقت الجرد | 7.04 GB | — | ⚠️ راجع 5.1 |
-| المعالج | Intel i7-7820HQ @ 2.90GHz | — | ✅ كافٍ |
-| الأنوية | **4 فيزيائية / 8 منطقية** | 26ai Free يستخدم 2 CPU | ✅ وافر |
-| `C:` حر | **102.7 GB** | ≥ 15 GB | ✅ وافر |
-| `D:` حر | **80.8 GB** | — | ✅ (المستودع هنا) |
+| Total RAM | **15.91 GB** | 26ai Free caps itself at 2 GB | ✅ Ample |
+| Free RAM at audit | 7.04 GB | — | ⚠️ See 5.1 |
+| CPU | Intel i7-7820HQ @ 2.90GHz | — | ✅ Sufficient |
+| Cores | **4 physical / 8 logical** | 26ai Free uses 2 CPU | ✅ Ample |
+| `C:` Free | **102.7 GB** | ≥ 15 GB | ✅ Ample |
+| `D:` Free | **80.8 GB** | — | ✅ (Repository located here) |
 
-### 5.1 ⚠️ ملاحظة على الذاكرة — ليست مشكلة، لكنها قيد تشغيل
+### 5.1 ⚠️ Note on Memory — Not a blocker, but an operational constraint
 
-سقف 26ai Free (2 GB) لا يمثّل مشكلة على جهاز بـ16 GB. **المشكلة المحتملة هي التشغيل المتزامن:**
+The 26ai Free ceiling (2 GB) is not an issue on a 16 GB machine. **The potential bottleneck is concurrent execution:**
 
 ```
 Oracle 26ai            ~2.0 GB
 ORDS (JVM)             ~0.5 GB
-Ollama + نموذج محلي     4–8 GB   ← الأثقل بفارق
-VS Code + المتصفح       ~2.0 GB
+Ollama + local model    4–8 GB   ← By far the heaviest
+VS Code + browser      ~2.0 GB
 Windows                ~3.0 GB
 ────────────────────────────────
-المجموع            11.5 – 15.5 GB  من 15.91
+Total             11.5 – 15.5 GB  out of 15.91
 ```
 
-**التوصية:** ابدأ بنموذج **7B مكمَّم (Q4)** — يحتاج ~4–5 GB. تجنّب نماذج 13B فما فوق على هذا الجهاز. وأغلق Ollama حين لا تحتاجه.
+**Recommendation:** Start with a **quantized 7B model (Q4)** — requires ~4–5 GB. Avoid 13B models and above on this machine. Close Ollama when not needed.
 
-> هذا **لا يمنع** أي خطوة في Phase 0. مجرد ترتيب تشغيل.
+> This **does not block** any step in Phase 0. Merely an operational guideline.
 
 ---
 
-## 6. الأدوات
+## 6. Tools
 
-| الأداة | مثبَّتة | الإصدار | الإجراء |
+| Tool | Installed | Version | Action |
 |---|:---:|---|---|
-| Git | ✅ | 2.50.1.windows.1 | لا شيء |
-| VS Code | ✅ | 1.133.0 | ☑ أضف Oracle SQL Developer extension |
-| Node.js | ✅ | v22.19.0 | لا شيء |
-| npx | ✅ | 10.9.3 | جاهز لـ `npx skills add` |
-| Python | ✅ | 3.13.7 | لا شيء |
-| **SQLcl** | ❌ | — | ☑ **تثبيت 26.1.2** — لا 26.2 |
-| **Ollama** | ❌ | — | ☑ **تثبيت** |
-| **JDK 21** | ❌ | (26 مثبَّت) | ☑ **تثبيت** — راجع §1 |
-| **Oracle 26ai** | ❌ | — | ☑ **تثبيت** |
-| **ORDS** | ❌ | — | ☑ **تثبيت 26.1.1+** |
-| **APEX** | ❌ | — | ☑ **تثبيت 26.1** |
+| Git | ✅ | 2.50.1.windows.1 | None |
+| VS Code | ✅ | 1.133.0 | ☑ Add Oracle SQL Developer extension |
+| Node.js | ✅ | v22.19.0 | None |
+| npx | ✅ | 10.9.3 | Ready for `npx skills add` |
+| Python | ✅ | 3.13.7 | None |
+| **SQLcl** | ❌ | — | ☑ **Install 26.1.2** — not 26.2 |
+| **Ollama** | ❌ | — | ☑ **Install** |
+| **JDK 21** | ❌ | (26 installed) | ☑ **Install** — see §1 |
+| **Oracle 26ai** | ❌ | — | ☑ **Install** |
+| **ORDS** | ❌ | — | ☑ **Install 26.1.1+** |
+| **APEX** | ❌ | — | ☑ **Install 26.1** |
 
 ---
 
-## 7. الخلاصة والقرارات
+## 7. Summary and Decisions
 
-### ✅ موجود ويبقى كما هو
+### ✅ Existing and Retained As-Is
 
 ```
-Windows 11 Pro x64 Build 22621 · صلاحية مسؤول
+Windows 11 Pro x64 Build 22621 · Administrator access
 Git 2.50.1 · VS Code 1.133.0 · Node 22.19 · npx 10.9.3 · Python 3.13.7
-JDK 26  (يبقى — لا يُحذف)
-16 GB RAM · 4/8 cores · 102 GB حرة على C: · 80 GB على D:
+JDK 26  (Retained — not deleted)
+16 GB RAM · 4/8 cores · 102 GB free on C: · 80 GB on D:
 Windows Defender
 ```
 
-### ☑ يحتاج تثبيتاً — بهذا الترتيب
+### ☑ Requires Installation — In This Order
 
 ```
-1. JDK 21 LTS          ← بجوار 26، وضبط JAVA_HOME
+1. JDK 21 LTS          ← Alongside 26, configure JAVA_HOME
 2. Oracle 26ai Free    ← SID=FREE, PDB=FREEPDB1
 3. SGA=1200M PGA=300M + WORKAREA_SIZE_POLICY=AUTO
-4. ORDS 26.1.1+        ← قبل APEX
+4. ORDS 26.1.1+        ← Before APEX
 5. APEX 26.1
-6. أحدث Patch Set Bundle
-7. SQLcl 26.1.2        ← لا 26.2
-8. Ollama + نموذج 7B مكمَّم
+6. Latest Patch Set Bundle
+7. SQLcl 26.1.2        ← Not 26.2
+8. Ollama + quantized 7B model
 9. VS Code: Oracle SQL Developer extension
 10. npx skills add oracle/skills/apex && oracle/skills/db
 ```
 
-### ⚠️ يحتاج تغييراً
+### ⚠️ Requires Modification
 
-| # | ما هو | لماذا |
+| # | What | Why |
 |---|---|---|
-| 1 | ضبط `JAVA_HOME` على JDK 21 | غير مضبوط، وORDS يعتمد عليه |
-| 2 | `%JAVA_HOME%\bin` قبل `javapath` في PATH | وصلات `javapath` مكسورة (راجع 1.2) |
+| 1 | Set `JAVA_HOME` to JDK 21 | Currently unset; ORDS depends on it |
+| 2 | `%JAVA_HOME%\bin` before `javapath` in PATH | `javapath` symlinks are broken (see 1.2) |
 
-### 🔴 مخاطر وتعارضات
+### 🔴 Risks and Conflicts
 
-| # | الاكتشاف | الخطورة | العلاج |
+| # | Finding | Severity | Resolution |
 |---|---|:---:|---|
-| 1 | **JDK 26 غير مدعوم من ORDS** (17 أو 21 فقط) | 🔴 حرج | تثبيت 21 بجواره — ADR-001 |
-| 2 | `java -version` يفشل — `javapath` مكسور | 🟡 متوسط | يُحلّ بضبط JAVA_HOME + ترتيب PATH |
-| 3 | تزاحم الذاكرة عند تشغيل كل شيء معاً | 🟡 متوسط | نموذج 7B مكمَّم · إغلاق Ollama عند عدم الحاجة |
+| 1 | **JDK 26 is unsupported by ORDS** (17 or 21 only) | 🔴 Critical | Install 21 alongside — ADR-001 |
+| 2 | `java -version` fails — broken `javapath` | 🟡 Medium | Resolved by configuring JAVA_HOME + PATH ordering |
+| 3 | Memory contention when running all services concurrently | 🟡 Medium | Quantized 7B model · Close Ollama when idle |
 
 ---
 
-## 8. البوابة
+## 8. Gate
 
 ```
-[✓] كل الأقسام مملوءة — لا حقل فارغ
-[✓] كل متغيّر بيئة له قرار مُعلَّل — والنتيجة: لا حذف على الإطلاق
-[✓] تعارضات المنافذ محسومة — لا تعارض، المنافذ الافتراضية كلها حرة
-[✓] الموارد تكفي وتزيد
-[✓] التعارض الحرج (JDK 26) مُوثَّق في ADR-001
-[ ] هذا الملف مُودَع في Git
+[✓] All sections completed — zero empty fields
+[✓] Every environment variable has a reasoned decision — result: zero deletions
+[✓] Port conflicts resolved — zero conflicts, all default ports free
+[✓] Resources are ample
+[✓] Critical conflict (JDK 26) documented in ADR-001
+[ ] This file committed to Git
 ```
 
-> ✅ **البوابة مفتوحة** — انتقل إلى الخطوة 2: تثبيت JDK 21 LTS.
-> اقرأ `ADR-001` أولاً: **لا تحذف JDK 26.**
+> ✅ **Gate open** — proceed to Step 2: Install JDK 21 LTS.
+> Read `ADR-001` first: **Do not delete JDK 26.**
 
 ---
 
-## الحكم
+## Verdict
 
-**بيئة نظيفة بدرجة نادرة.** لا Oracle سابق، لا خدمات متضاربة، لا منفذ مشغول، ولا متغيّر بيئة واحد مضبوط. الموارد وافرة والأدوات الأساسية جاهزة.
+**An exceptionally clean environment.** No prior Oracle footprint, no conflicting background services, no occupied ports, and not a single custom environment variable configured. Resources are ample and base development tools are ready.
 
-والجرد أدّى غرضه: **كشف تعارض JDK 26 قبل التثبيت لا بعده.** لولاه لاصطدمتَ به عند الخطوة 7، بعد تثبيت قاعدة بيانات كاملة، وتحت وهم أن «Java مثبَّتة».
+The audit achieved its objective: **detecting the JDK 26 incompatibility prior to installation rather than after.** Without it, the collision would have occurred at Step 7, after installing an entire database, under the false assumption that "Java was already installed."
