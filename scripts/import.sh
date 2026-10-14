@@ -9,9 +9,24 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/env.sh" || exit $?
 
-APP_DIR="$ROOT/apex/apexlang"
+# At most one positional argument (optional application directory override).
+if [ "$#" -gt 1 ]; then
+  echo "ERROR [SCR-002]: import.sh accepts at most one argument (application directory override)." >&2
+  exit 1
+fi
+
+source "$ROOT/scripts/env.sh" || exit $?
+source "$ROOT/scripts/resolve_app_dir.sh" || exit $?
+
+# Resolve APEX application directory (SCR-002)
+APP_DIR="$(resolve_apex_app_dir "$ROOT" "${1:-${APEX_APP_DIR:-}}")" || exit $?
+
+# Identity safety gate (WP-02-R1 / SCR-002): the deployment target declared by
+# the resolved directory must match the configured APEX_APP_ID. Aborts before
+# any confirmation prompt or SQLcl invocation on mismatch or on
+# missing/malformed identity metadata.
+verify_apex_app_identity "$APP_DIR" || exit $?
 
 echo "══════════════════════════════════════════════"
 echo " ⚠️  APEXlang IMPORT — يستبدل التطبيق بالكامل"
@@ -19,6 +34,7 @@ echo "════════════════════════�
 echo "  connection : [CONFIGURED]"
 echo "  workspace  : $APEX_WORKSPACE"
 echo "  app id     : $APEX_APP_ID"
+echo "  app id (verified deployment target) : $VERIFIED_APP_ID"
 echo "  source     : $APP_DIR"
 echo
 
@@ -38,7 +54,7 @@ fi
 # بوابة 2 — التحقق
 echo
 echo "▶ تشغيل التحقق أولاً..."
-bash "$ROOT/scripts/validate.sh" || { echo "❌ التحقق فشل. أُلغي الاستيراد."; exit 1; }
+bash "$ROOT/scripts/validate.sh" "$APP_DIR" || { echo "❌ التحقق فشل. أُلغي الاستيراد."; exit 1; }
 
 # بوابة 3 — موافقة بشرية صريحة
 echo
@@ -56,7 +72,7 @@ sql -nolog <<SQL
 connect $SQLCL_CONNECTION
 -- تجنّب طلب تسجيل الدخول بعد كل استيراد أثناء التطوير
 exec apex_application_install.keep_sessions(true);
-apex import -input $APP_DIR
+apex import -input "$APP_DIR"
 exit
 SQL
 
