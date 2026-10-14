@@ -10,9 +10,9 @@
 ## البدء
 
 ```bash
-# 1. إعدادات الاتصال
-cp scripts/env.sh scripts/env.local.sh
-# عدّل SQLCL_CONNECTION و APEX_WORKSPACE و APEX_APP_ID
+# 1. Connection settings (SCR-001)
+cp scripts/env.local.template.sh scripts/env.local.sh
+# Edit SQLCL_CONNECTION, APEX_WORKSPACE and APEX_APP_ID as declarative data only
 
 # 2. Skills الرسمية من Oracle
 npx skills add oracle/skills/apex

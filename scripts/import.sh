@@ -9,14 +9,14 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/env.sh"
+source "$ROOT/scripts/env.sh" || exit $?
 
 APP_DIR="$ROOT/apex/apexlang"
 
 echo "══════════════════════════════════════════════"
 echo " ⚠️  APEXlang IMPORT — يستبدل التطبيق بالكامل"
 echo "══════════════════════════════════════════════"
-echo "  connection : $SQLCL_CONNECTION"
+echo "  connection : [CONFIGURED]"
 echo "  workspace  : $APEX_WORKSPACE"
 echo "  app id     : $APEX_APP_ID"
 echo "  source     : $APP_DIR"

@@ -7,14 +7,14 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/env.sh"
+source "$ROOT/scripts/env.sh" || exit $?
 
 OUT="$ROOT/apex/apexlang"
 mkdir -p "$OUT"
 
 echo "──────────────────────────────────────────────"
 echo " APEXlang Export"
-echo "  connection : $SQLCL_CONNECTION"
+echo "  connection : [CONFIGURED]"
 echo "  app id     : $APEX_APP_ID"
 echo "  target     : $OUT"
 echo "──────────────────────────────────────────────"
