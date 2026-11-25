@@ -1,0 +1,223 @@
+page 2 (
+    name: P1 — Interactive Report
+    alias: P1-INTERACTIVE-REPORT
+    title: P1 — Interactive Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region p1-interactive-report (
+        name: P1 — Interactive Report
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                
+                WITH sample_requests AS (
+                    SELECT 1 AS request_id,
+                           'Keyboard' AS item_name,
+                           'NEW' AS status,
+                           DATE '2026-12-03' AS needed_by,
+                           75 AS amount
+                    FROM dual
+                    UNION ALL
+                    SELECT 2, 'Monitor', 'PENDING',
+                           DATE '2026-12-05', 250 FROM dual
+                    UNION ALL
+                    SELECT 3, 'Mouse', 'APPROVED',
+                           DATE '2026-12-07', 30 FROM dual
+                    UNION ALL
+                    SELECT 4, 'Headset', 'NEW',
+                           DATE '2026-12-10', 90 FROM dual
+                    UNION ALL
+                    SELECT 5, 'Laptop Stand', 'PENDING',
+                           DATE '2026-12-12', 55 FROM dual
+                    UNION ALL
+                    SELECT 6, 'Docking Station', 'APPROVED',
+                           DATE '2026-12-15', 180 FROM dual
+                )
+                SELECT request_id,
+                       item_name,
+                       status,
+                       needed_by,
+                       amount
+                FROM sample_requests
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 20007470765952578
+        }
+
+        column AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column NEEDED_BY (
+            type: plainText
+            heading {
+                heading: Needed By
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column REQUEST_ID (
+            type: plainText
+            heading {
+                heading: Request Id
+                alignment: end
+            }
+            layout {
+                sequence: 1
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AMOUNT (
+                sequence: 5
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 2
+            )
+
+            displayColumn NEEDED_BY (
+                sequence: 4
+            )
+
+            displayColumn REQUEST_ID (
+                sequence: 1
+            )
+
+            displayColumn STATUS (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+)
+

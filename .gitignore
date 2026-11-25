@@ -30,6 +30,11 @@ wallet/
 credentials*
 .env
 
+# APEXlang exported credential metadata — no secret values
+!apex/apexlang/p1lab/workspace-components/credentials/
+apex/apexlang/p1lab/workspace-components/credentials/*
+!apex/apexlang/p1lab/workspace-components/credentials/credentials-for-ollama-local.apx
+
 # Third-party agent skills - installed via npx, not committed
 skills/
 .agents/

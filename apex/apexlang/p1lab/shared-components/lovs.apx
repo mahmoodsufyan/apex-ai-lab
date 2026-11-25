@@ -1,0 +1,58 @@
+lov boolean (
+    name: BOOLEAN
+    source {
+        location: staticValues
+    }
+
+    entry false (
+        sequence: 2
+        display: No
+        return: FALSE
+    )
+
+    entry true (
+        sequence: 1
+        display: Yes
+        return: TRUE
+    )
+
+)
+
+lov category (
+    name: CATEGORY
+    source {
+        type: sqlQuery
+        sqlQuery: select distinct CATEGORY as d, CATEGORY as r from P1_LAB_ITEMS
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)
+
+lov status (
+    name: STATUS
+    source {
+        location: staticValues
+    }
+
+    entry approved (
+        sequence: 3
+        display: APPROVED
+        return: APPROVED
+    )
+
+    entry new (
+        sequence: 1
+        display: NEW
+        return: NEW
+    )
+
+    entry pending (
+        sequence: 2
+        display: PENDING
+        return: PENDING
+    )
+
+)
+
