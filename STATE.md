@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| **Phase** | Phase 0 — Laboratory — **CLOSED** (2026-11-20) |
-| **Step** | 14 of 14 — complete · Definition of Done 18 of 18 |
-| **Last Updated** | 2026-11-20 |
-| **Status** | 🟢 Phase 0 CLOSED — owner-approved closure, browser verification PASS |
+| **Phase** | Phase 0 - Laboratory: **CLOSED** (2026-11-20); Phase 1 - Hands-On APEX 26.1: **CLOSED** (2026-11-25) |
+| **Step** | Phase 1 closure complete - Phase 2 next |
+| **Last Updated** | 2026-11-25 |
+| **Status** | Phase 1 CLOSED: 7/7 components metadata-verified; 10/10 runtime checks owner-attested. Phase 2 NEXT (not started). |
 
 ---
 
@@ -70,6 +70,25 @@ Browser acceptance verified with ORDS on its existing configuration and operator
 
 ---
 
+## Phase 1 - Closure Summary
+
+| Item | Result |
+|---|---|
+| Status | **CLOSED** - 2026-11-25 (owner-approved) |
+| Components | 7/7 metadata-verified: Interactive Report (p2), Form (p4), Faceted Search (p5), Modal Dialog (p4), Validation (p4), Process (p4), Branch (p5) |
+| Runtime acceptance | 10/10 owner-attested (manual exercises; no automated runtime suite) |
+| Reference export | App 101, 26 files, `apex/apexlang/p1lab/`, preservation commit `8b94764` |
+| Export classification | EXPORTED / PRESERVED / NOT VALIDATED / NOT IMPORT-READY / NOT RELEASE-READY |
+| Credential metadata | Tracked; metadata only, no credential secret (F-APXL-004 resolved) |
+| Practice database | `db/tables/p1_lab_items.sql`; seed rows 1-6 and retained test rows 21, 41 under `db/seed/` |
+| Test rows | 21 and 41 retained with owner approval |
+| Baseline app | App 100 unchanged (`apex/apexlang/test/`) |
+| Closure record | `docs/phase1-closure.md` |
+| Phase 2 | NEXT - APEXlang in Depth (not started) |
+| Open findings | F-APXL-001, F-APXL-002, F-APXL-003, F-APXL-005 (see `docs/phase1-apexlang-compatibility.md`) |
+
+---
+
 ## Installed Environment
 
 | Component | Version | Path |
@@ -100,8 +119,8 @@ PATH               = No dbhomeFree ← Forces SQLcl onto broken OCI
 | Phase | Description | Duration | Status |
 |---|---|---|---|
 | 0 | Laboratory | 3 weeks | 🟢 CLOSED — 2026-11-20 |
-| 1 | Hands-on APEX 26.1 | 2 | ⬜ |
-| 2 | APEXlang in depth | 3 | ⬜ |
+| 1 | Hands-on APEX 26.1 | 2 | CLOSED - 2026-11-25 |
+| 2 | APEXlang in depth | 3 | NEXT - not started |
 | 3 | Essential Oracle 26ai | 4 | ⬜ |
 | 4 | First role (Analyst) | 2 | ⬜ |
 | 5 | Remaining roles | 5 | ⬜ |
@@ -141,6 +160,8 @@ _(None)_
 | 2026-11-20 | Phase 0 | **Step 11 — REST enablement verified** (ORDS id 10441, 0 objects) | Step 12 |
 | 2026-11-20 | Phase 0 | **Step 12 — tooling verified** · checklist complete | Phase 0 closure approval |
 | 2026-11-20 | Phase 0 | **DoD 16 browser verification PASS — Phase 0 CLOSED** (14/14 · 18/18) | Phase 1 planning only (not started) |
+| 2026-11-25 | Phase 1 | **Preservation commit `8b94764`** - app 101 26-file reference export and compatibility report | Owner acceptance |
+| 2026-11-25 | Phase 1 | **Phase 1 CLOSED** - 7/7 components metadata-verified; 10/10 runtime checks owner-attested; practice DB definition preserved | Phase 2 |
 
 ### Session Details: 2026-08-18
 
@@ -209,3 +230,14 @@ _(None)_
   `evidence-summary.md` SHA-256 `C005203992F4DE5082FF4AEC42034AFCD054FFAD0852C157924F859A2A06284F`.
 - Limitations: no screenshot (automation screenshot unavailable; nothing fabricated);
   AI generation through the browser UI was **not** tested.
+
+### Session Details: 2026-11-25
+
+**Phase 1 closure (owner-approved, 2026-11-25):**
+- Seven components metadata-verified (7/7); ten runtime checks confirmed by the owner (10/10, owner-attested, manual - no automated runtime suite).
+- Application 101 preserved as a 26-file faithful reference export at `apex/apexlang/p1lab/` (commit `8b94764`). Classification: EXPORTED / PRESERVED / NOT VALIDATED / NOT IMPORT-READY / NOT RELEASE-READY.
+- Credential metadata artifact tracked without any credential secret; scoped `.gitignore` exception.
+- Practice table and data preserved logically: `db/tables/p1_lab_items.sql`, `db/seed/p1_lab_items_seed.sql` (rows 1-6), `db/seed/p1_lab_items_runtime_test_records.sql` (rows 21, 41 retained with owner approval). Scripts were not executed.
+- Open findings carried forward: F-APXL-001 (Ollama compiler provider enumeration), F-APXL-002 (Windows export path), F-APXL-003 (validation false-PASS risk), F-APXL-005 (workspace import side effects). F-APXL-004 resolved.
+- Hardened export bypass and manual publication remain recorded in `docs/phase1-apexlang-compatibility.md`.
+- Application 100 unchanged. Phase 2 is NEXT (not started); educational readiness is separate from application 101 import readiness.
